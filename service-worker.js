@@ -1,4 +1,4 @@
-const CACHE_NAME = "zee-learn-academy-v2";
+const CACHE_NAME = "zee-learn-academy-v3";
 
 const FILES_TO_CACHE = [
   "./",
