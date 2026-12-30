@@ -41,4 +41,11 @@ function startQuiz(){let lv=document.getElementById('level').value;quiz=[];Objec
 function markQuiz(){let score=0;quiz.forEach((q,i)=>{let c=document.querySelector(`input[name="mix${i}"]:checked`);if(c&&+c.value===q.a)score++});let pct=Math.round(score/quiz.length*100);state.history.push({level:document.getElementById('level').value,pct,date:new Date().toLocaleDateString()});save();document.getElementById('quizResult').innerHTML=`<h3>Score: ${score}/${quiz.length} (${pct}%)</h3><p>${pct>=70?'Good work! Keep practising.':'Keep learning and try again.'}</p>`;updateProgress()}
 function makeCertificate(){let lv=document.getElementById('level').value,total=0,done=0;Object.entries(data[lv]).forEach(([s,ls])=>ls.forEach((l,i)=>{total++;if(state.done[key(lv,s,i)])done++}));if(!state.name){document.getElementById('certMsg').textContent='Save a student name first.';return}if(done!==total){document.getElementById('certMsg').textContent=`Not unlocked yet: ${done} of ${total} lessons completed in ${labels[lv]}.`;return}document.getElementById('certName').textContent=state.name;document.getElementById('certLevel').textContent=labels[lv];document.getElementById('certDate').textContent='Completed on '+new Date().toLocaleDateString();document.getElementById('certificateArea').classList.remove('hidden');document.getElementById('certMsg').textContent='Certificate unlocked! You can print it or save it as PDF.'}
 load();
-</script></body></html>
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
+</body>
+</html>
