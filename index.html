@@ -146,4 +146,85 @@ ss:{
 ["Acids and bases","Acids and bases have different chemical properties. Indicators can help identify them.","Litmus paper is used as an:",["indicator","fuel","metal"],0]],
 "Computer Studies":[
 ["Algorithms","An algorithm is a step-by-step method for solving a problem.","What is an algorithm?",["step-by-step instructions","a screen","a printer cable"],0],
-["Cybersecurity","Strong unique passwords and software updates help protect accounts and devices.","Which improves account security?",["reusing o
+["Cybersecurity","Strong unique passwords and software updates help protect accounts and devices.","Which improves account security?",["reusing one weak password","strong unique passwords","sharing login details"],1],
+["Database","A database is an organised collection of related data that can be stored and retrieved.","What is a database used for?",["organising data","boiling water","printing money"],0],
+["Programming","A programming language is used to write instructions that a computer can execute.","What does a program contain?",["instructions","sand","electric wires only"],0],
+["Computer ethics","Computer ethics are principles for responsible and fair use of technology.","Which is ethical computer behaviour?",["respecting privacy","stealing passwords","copying private files without permission"],0]]
+}};
+const labels={p13:"Primary 1–3",p46:"Primary 4–6",jss:"Junior Secondary (JSS 1–3)",ss:"Senior Secondary (SS 1–3)"};
+let subjectNow='',state={name:'',done:{},history:[]},quiz=[];
+function load(){try{let s=JSON.parse(localStorage.getItem('zeeV4')||'{}');state={name:s.name||'',done:s.done||{},history:s.history||[]}}catch(e){}document.getElementById('studentName').value=state.name;document.getElementById('welcome').textContent=state.name?'Welcome, '+state.name+'!':'Welcome!';if(state.name)document.getElementById('profileCard').classList.add('hidden');renderSubjects();updateProgress()}
+function save(){try{localStorage.setItem('zeeV4',JSON.stringify(state))}catch(e){alert('Could not save on this browser. Check phone storage settings.')}}
+function saveProfile(){let n=document.getElementById('studentName').value.trim();if(!n){document.getElementById('profileMsg').textContent='Please enter a student name.';return}state.name=n;save();document.getElementById('profileCard').classList.add('hidden');document.getElementById('welcome').textContent='Welcome, '+n+'!'}
+function changeStudent(){document.getElementById('profileCard').classList.remove('hidden');document.getElementById('studentName').value=state.name}
+function key(level,sub,i){return level+'|'+sub+'|'+i}
+function renderSubjects(){let lv=document.getElementById('level').value;document.getElementById('subjects').innerHTML=Object.keys(data[lv]).map(s=>`<button class="subject" onclick="showSubject('${s}')">📘 ${s} · ${data[lv][s].length} lessons</button>`).join('');document.getElementById('lessonArea').innerHTML='<h2>Lessons</h2><p>Choose a subject to see its lessons.</p>';document.getElementById('quizArea').innerHTML='';updateProgress()}
+function showSubject(s){subjectNow=s;let lv=document.getElementById('level').value,ls=data[lv][s];document.getElementById('lessonArea').innerHTML=`<h2>${s}</h2>`+ls.map((l,i)=>{let done=state.done[key(lv,s,i)];return `<div class="lesson"><div class="muted">LESSON ${i+1} ${done?' · ✓ COMPLETED':''}</div><h3>${l[0]}</h3><p>${l[1]}</p><div class="q"><b>Check your understanding:</b><p>${l[2]}</p>${l[3].map((o,j)=>`<label><input type="radio" name="one${i}" value="${j}" style="width:auto"> ${o}</label>`).join('')}<button class="gold" onclick="checkOne(${i})">Check answer</button><span id="fb${i}" class="feedback"></span></div><button class="soft" onclick="completeLesson('${s}',${i})">${done?'Completed ✓':'Mark lesson complete'}</button></div>`}).join('')}
+function checkOne(i){let lv=document.getElementById('level').value,l=data[lv][subjectNow][i],c=document.querySelector(`input[name="one${i}"]:checked`),f=document.getElementById('fb'+i);f.className='feedback '+(c&&+c.value===l[4]?'good':'bad');f.textContent=c?(+c.value===l[4]?'✓ Correct!':'Not quite. Read the lesson and try again.'):'Select an answer first.'}
+function completeLesson(s,i){let lv=document.getElementById('level').value;state.done[key(lv,s,i)]=true;save();showSubject(s);updateProgress()}
+function updateProgress(){let lv=document.getElementById('level').value,total=0,done=0,html='';Object.entries(data[lv]).forEach(([s,ls])=>{let d=ls.filter((l,i)=>state.done[key(lv,s,i)]).length;total+=ls.length;done+=d;let pc=Math.round(d/ls.length*100);html+=`<p><b>${s}</b> · ${d}/${ls.length} lessons</p><div class="bar"><div class="fill" style="width:${pc}%"></div></div>`});document.getElementById('doneCount').textContent=done;document.getElementById('quizCount').textContent=state.history.length;document.getElementById('bestScore').textContent=state.history.length?Math.max(...state.history.map(x=>x.pct))+'%':'—';document.getElementById('overallPct').textContent=Math.round(done/total*100)+'%';document.getElementById('progressBars').innerHTML=html}
+function startQuiz(){let lv=document.getElementById('level').value;quiz=[];Object.entries(data[lv]).forEach(([s,ls])=>ls.forEach(l=>quiz.push({s,q:l[2],opts:l[3],a:l[4]})));document.getElementById('quizArea').innerHTML=quiz.map((q,i)=>`<div class="q"><b>${i+1}. ${q.s}: ${q.q}</b>${q.opts.map((o,j)=>`<label><input type="radio" style="width:auto" name="mix${i}" value="${j}"> ${o}</label>`).join('')}</div>`).join('')+'<button class="gold" onclick="markQuiz()">Submit quiz</button><div id="quizResult"></div>'}
+function markQuiz(){let score=0,review='';quiz.forEach((q,i)=>{let c=document.querySelector(`input[name="mix${i}"]:checked`),correct=!!c&&+c.value===q.a;if(correct)score++;review+=`<p class="${correct?'good':'bad'}">${i+1}. ${correct?'Correct':'Review'}: ${q.q}<br><b>Answer: ${q.opts[q.a]}</b></p>`});let pct=Math.round(score/quiz.length*100);state.history.push({level:document.getElementById('level').value,pct,date:new Date().toLocaleDateString()});save();document.getElementById('quizResult').innerHTML=`<h3>Score: ${score}/${quiz.length} (${pct}%)</h3><p>${pct>=70?'Good work! Keep practising.':'Keep learning and try again.'}</p><h3>Answer review</h3>${review}`;updateProgress()}
+const examBank={
+"WAEC":[
+{subject:"Mathematics",topic:"Linear equations",q:"Solve: 3x + 5 = 20.",opts:["x = 3","x = 5","x = 8","x = 15"],a:1,why:"Subtract 5 from both sides: 3x = 15. Divide by 3, so x = 5."},
+{subject:"Mathematics",topic:"Percentages",q:"Find 15% of 200.",opts:["15","20","30","45"],a:2,why:"15% = 15/100. Therefore (15/100) × 200 = 30."},
+{subject:"Mathematics",topic:"Fractions",q:"Evaluate 1/2 + 1/4.",opts:["2/6","3/4","1/6","1"],a:1,why:"Use denominator 4: 1/2 = 2/4. Then 2/4 + 1/4 = 3/4."},
+{subject:"Mathematics",topic:"Ratio",q:"Divide ₦600 in the ratio 2:3. What is the smaller share?",opts:["₦120","₦240","₦300","₦360"],a:1,why:"Total parts = 2 + 3 = 5. One part = 600 ÷ 5 = 120. Smaller share = 2 × 120 = ₦240."},
+{subject:"Mathematics",topic:"Indices",q:"Evaluate 2³ × 2².",opts:["16","32","64","8"],a:1,why:"For the same base, add the powers: 2³ × 2² = 2⁵ = 32."},
+{subject:"Mathematics",topic:"Mean",q:"Find the mean of 4, 6, 8 and 10.",opts:["6","7","8","9"],a:1,why:"Add the values: 4 + 6 + 8 + 10 = 28. Divide by 4 values: mean = 7."},
+{subject:"Mathematics",topic:"Geometry",q:"The angles in a triangle add up to:",opts:["90°","180°","270°","360°"],a:1,why:"The sum of the interior angles of every triangle is 180°."},
+{subject:"Mathematics",topic:"Probability",q:"A fair coin is tossed once. What is the probability of getting a head?",opts:["1/4","1/3","1/2","1"],a:2,why:"There are two equally likely outcomes, head and tail. One favourable outcome out of two gives 1/2."},
+{subject:"Mathematics",topic:"Perimeter",q:"A rectangle is 8 cm long and 3 cm wide. Find its perimeter.",opts:["11 cm","22 cm","24 cm","48 cm"],a:1,why:"Perimeter = 2(length + width) = 2(8 + 3) = 22 cm."},
+{subject:"Mathematics",topic:"Simple interest",q:"Find the simple interest on ₦5,000 at 10% per annum for 2 years.",opts:["₦500","₦1,000","₦1,500","₦2,000"],a:1,why:"Simple interest = PRT/100 = 5000 × 10 × 2 ÷ 100 = ₦1,000."}
+],
+"NECO":[
+{subject:"Mathematics",topic:"Substitution",q:"If y = 4, find 2y + 3.",opts:["8","11","14","7"],a:1,why:"Substitute y = 4: 2(4) + 3 = 8 + 3 = 11."},
+{subject:"Mathematics",topic:"Fractions",q:"Evaluate 3/5 − 1/5.",opts:["2/5","4/5","2/10","3/10"],a:0,why:"The denominators are equal, so subtract the numerators: (3 − 1)/5 = 2/5."},
+{subject:"Mathematics",topic:"Percentages",q:"A shirt costs ₦4,000. It is reduced by 25%. What is the new price?",opts:["₦1,000","₦2,500","₦3,000","₦3,500"],a:2,why:"25% of ₦4,000 is ₦1,000. New price = ₦4,000 − ₦1,000 = ₦3,000."},
+{subject:"Mathematics",topic:"Algebra",q:"Simplify: 5a + 2a − 3a.",opts:["4a","10a","6a","a"],a:0,why:"Combine like terms: (5 + 2 − 3)a = 4a."},
+{subject:"Mathematics",topic:"Area",q:"Find the area of a rectangle 9 cm long and 4 cm wide.",opts:["13 cm²","26 cm²","36 cm²","40 cm²"],a:2,why:"Area of a rectangle = length × width = 9 × 4 = 36 cm²."},
+{subject:"Mathematics",topic:"Averages",q:"The scores are 5, 7, 7, 9 and 12. Find the median.",opts:["7","8","9","12"],a:0,why:"The values are already in order. The middle (third) value is 7."},
+{subject:"Mathematics",topic:"Ratio",q:"Simplify the ratio 12:18.",opts:["2:3","3:2","4:5","6:9"],a:0,why:"Divide both terms by their highest common factor, 6: 12 ÷ 6 : 18 ÷ 6 = 2:3."},
+{subject:"Mathematics",topic:"Indices",q:"Evaluate 5² − 3².",opts:["4","8","16","34"],a:2,why:"5² = 25 and 3² = 9. Therefore 25 − 9 = 16."},
+{subject:"Mathematics",topic:"Angles",q:"An angle on a straight line is 125°. Find the adjacent angle.",opts:["45°","55°","65°","125°"],a:1,why:"Angles on a straight line add up to 180°. The adjacent angle is 180° − 125° = 55°."},
+{subject:"Mathematics",topic:"Speed",q:"A car travels 150 km in 3 hours. Find its average speed.",opts:["30 km/h","45 km/h","50 km/h","60 km/h"],a:2,why:"Average speed = distance ÷ time = 150 ÷ 3 = 50 km/h."}
+]};
+let examQuiz=[];
+function startExamPractice(){let type=document.getElementById('examType').value;examQuiz=examBank[type];document.getElementById('examArea').innerHTML='<p><b>'+type+' Mathematics practice · '+examQuiz.length+' original questions</b></p>'+examQuiz.map((q,i)=>`<div class="q"><p class="muted">${q.topic}</p><b>${i+1}. ${q.q}</b>${q.opts.map((o,j)=>`<label><input type="radio" style="width:auto" name="exam${i}" value="${j}"> ${o}</label>`).join('')}</div>`).join('')+'<button class="gold" onclick="markExamPractice()">Submit practice</button><div id="examResult"></div>'}
+function markExamPractice(){let score=0,review='';examQuiz.forEach((q,i)=>{let c=document.querySelector(`input[name="exam${i}"]:checked`),ok=!!c&&+c.value===q.a;if(ok)score++;review+=`<div class="q"><p class="${ok?'good':'bad'}"><b>${i+1}. ${ok?'Correct':'Not correct'}</b> · ${q.topic}</p><p>${q.q}</p><p><b>Correct answer: ${q.opts[q.a]}</b></p><p><b>Explanation:</b> ${q.why}</p></div>`});let pct=Math.round(score/examQuiz.length*100);document.getElementById('examResult').innerHTML=`<h3>Practice score: ${score}/${examQuiz.length} (${pct}%)</h3><p>${pct>=70?'Good work. Review the explanations to strengthen your understanding.':'Keep practising. Read each explanation, then try again.'}</p><h3>Answer explanations</h3>${review}`}
+function makeCertificate(){let lv=document.getElementById('level').value,total=0,done=0;Object.entries(data[lv]).forEach(([s,ls])=>ls.forEach((l,i)=>{total++;if(state.done[key(lv,s,i)])done++}));if(!state.name){document.getElementById('certMsg').textContent='Save a student name first.';return}if(done!==total){document.getElementById('certMsg').textContent=`Not unlocked yet: ${done} of ${total} lessons completed in ${labels[lv]}.`;return}document.getElementById('certName').textContent=state.name;document.getElementById('certLevel').textContent=labels[lv];document.getElementById('certDate').textContent='Completed on '+new Date().toLocaleDateString();document.getElementById('certificateArea').classList.remove('hidden');document.getElementById('certMsg').textContent='Certificate unlocked! You can print it or save it as PDF.'}
+load();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./service-worker.js").catch(err=>console.log("Service worker registration failed",err));}
+</script>
+\n<script>
+(function(){
+  function showStartupError(err){
+    let box=document.getElementById('startupDiagnostic');
+    if(!box){box=document.createElement('div');box.id='startupDiagnostic';box.className='card';box.style.cssText='margin:12px;padding:14px;border:2px solid #b44;background:#fff7f7;color:#512';document.querySelector('main').prepend(box);}
+    box.innerHTML='<h2>App startup notice</h2><p>Some features did not start correctly. Please reload the page. If the problem continues, share this message with support:</p><code style="overflow-wrap:anywhere"></code>';
+    box.querySelector('code').textContent=String(err && (err.stack||err.message) || err);
+  }
+  window.addEventListener('error',function(e){showStartupError(e.error||e.message)});
+  window.addEventListener('unhandledrejection',function(e){showStartupError(e.reason)});
+  function boot(){
+    try{
+      if(typeof data==='undefined') throw new Error('Lesson data did not load.');
+      if(typeof state==='undefined') throw new Error('App state did not load.');
+      const level=document.getElementById('level');
+      if(!level) throw new Error('School-level selector is missing.');
+      if(typeof renderSubjects==='function') renderSubjects();
+      if(typeof updateProgress==='function') updateProgress();
+      const name=document.getElementById('studentName');
+      if(name && typeof state.name==='string') name.value=state.name;
+      const welcome=document.getElementById('welcome');
+      if(welcome) welcome.textContent=state.name?'Welcome, '+state.name+'!':'Welcome!';
+      if(state.name) document.getElementById('profileCard').classList.add('hidden');
+    }catch(err){showStartupError(err)}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+
+</body>
+</html>
