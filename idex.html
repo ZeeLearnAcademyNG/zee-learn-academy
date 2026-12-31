@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#35105f">
+<title>Zee Learn Academy V8 · Final test</title>
+<style>
+:root{--p:#4b247d;--g:#e6b84a;--bg:#f6f3fa;--ink:#292238;--muted:#6d6278}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#351653,#7041a0);color:white;text-align:center;padding:22px 14px}
+h1{margin:0 0 5px;font-size:25px}main{max-width:900px;margin:auto;padding:13px}
+.card{background:white;padding:15px;border-radius:14px;margin:12px 0;box-shadow:0 2px 9px #24113a12}
+h2,h3{color:var(--p)}h2{margin:4px 0 12px}
+input,select{max-width:100%;padding:12px;border:1px solid #d8cde5;border-radius:9px;font-size:16px;margin:5px 0 10px}
+button{border:0;border-radius:9px;padding:11px 13px;background:var(--p);color:white;font-size:15px;font-weight:bold;margin:4px 4px 4px 0}
+button.gold{background:var(--g);color:#30213d}button.soft{background:#eee7f7;color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.subject{background:#f7f2fc;color:var(--p);border:1px solid #e3d8f0;text-align:left;margin:0}
+.lesson{border-top:1px solid #eee;padding:12px 0}.q{background:#faf8fd;padding:11px;border-radius:9px;margin:9px 0}
+label{display:block;padding:6px 0}.muted{font-size:13px;color:var(--muted)}
+.bar{height:12px;background:#eee8f5;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--g);width:0}
+.stat{background:#f8f5fb;padding:10px;border-radius:9px}.hidden{display:none}
+.certificate{border:7px double #b88a2d;padding:25px;text-align:center;background:#fffdf7}
+.certificate h2{font-size:28px;color:#4b247d}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.feedback{font-weight:bold;margin:6px 0}.good{color:#18733b}.bad{color:#a13b3b}
+footer{text-align:center;padding:18px;color:#766b80;font-size:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:13px}}
+@media print{body{background:white}.no-print,header,main>.card:not(#certificateArea){display:none!important}#certificateArea{display:block!important;box-shadow:none;margin:0}.certificate{min-height:90vh;display:flex;flex-direction:column;justify-content:center}}
+</style>
+</head>
+<body>
+<header><h1>✦ Zee Learn Academy ✦</h1><p>Learn Today. Lead Tomorrow.</p><small>Student learning, exam practice and premium learning · V8 Primary lessons</small></header>
+<main>
+<section class="card no-print" id="profileCard"><h2>Student profile</h2><p>Enter your name to start learning. No password or email is needed.</p><input id="studentName" placeholder="Student's full name" maxlength="50"><button class="gold" onclick="saveProfile()">Save student name</button><p id="profileMsg" class="muted"></p></section>
+<section class="card no-print"><div class="row"><h2 id="welcome">Welcome!</h2><button class="soft" onclick="changeStudent()">Change student</button></div><label for="level">Choose school level</label><select id="level" onchange="renderSubjects()"><option value="p13">Primary 1–3</option><option value="p46">Primary 4–6</option><option value="jss">Junior Secondary (JSS 1–3)</option><option value="ss">Senior Secondary (SS 1–3)</option></select><div id="ssTrackWrap" class="hidden"><label for="ssTrack">Senior secondary subject group</label><select id="ssTrack" onchange="renderSubjects()"><option value="all">Show all subject groups</option><option value="science">Science</option><option value="arts">Arts</option><option value="commercial">Commercial</option></select></div><p class="muted" id="subjectStatus">Choose a subject to begin.</p><div class="grid" id="subjects"></div></section>
+<section class="card no-print" id="lessonArea"><h2>Lessons</h2><p>Choose a subject to begin.</p></section>
+<section class="card no-print"><h2>My learning dashboard</h2><div class="grid"><div class="stat"><b id="doneCount">0</b><div class="muted">Lessons completed</div></div><div class="stat"><b id="quizCount">0</b><div class="muted">Quizzes taken</div></div><div class="stat"><b id="bestScore">—</b><div class="muted">Best quiz score</div></div><div class="stat"><b id="overallPct">0%</b><div class="muted">Level completion</div></div></div><div id="progressBars"></div><p class="muted">Your progress is saved in this browser on this phone. It is not synced to other devices. Avoid clearing browser data if you want to keep it.</p></section>
+<section class="card no-print"><h2>Practice quiz</h2><p>Take a mixed quiz for your selected level. Answer the questions, then submit to see your score and corrections.</p><button class="gold" onclick="startQuiz()">Start mixed quiz</button><div id="quizArea"></div></section>
+<section class="card no-print" id="examPrep"><h2>WAEC &amp; NECO preparation</h2><p>Start with Mathematics revision. Practise original exam-style questions, get your score and read explanations after submission. These are not official past questions or an official examination paper.</p><label for="examType">Choose examination</label><select id="examType"><option>WAEC</option><option>NECO</option></select><button class="gold" onclick="startExamPractice()">Start exam practice</button><div id="examArea"></div></section>
+<section class="card no-print" id="premiumArea"><h2>Premium learning</h2><p>Premium study packs are being prepared. Planned materials include extra topic lessons, timed practice tests, revision notes and answer explanations for WAEC and NECO candidates.</p><div class="stat"><b>Planned price: ₦1,000 per month</b><p class="muted">This is a proposed price, not an active subscription.</p></div><p><b>Payment is not active yet.</b> Do not send money to anyone for Zee Learn Academy through this version. We will add a verified payment method before accepting subscriptions.</p><span class="muted">Free lessons and practice quizzes remain available.</span></section>
+<section class="card no-print"><h2>Achievement certificate</h2><p>Complete every available lesson in the selected level to unlock a certificate.</p><button class="gold" onclick="makeCertificate()">View certificate</button><p id="certMsg" class="muted"></p></section>
+<section class="card hidden" id="certificateArea"><div class="certificate"><p style="letter-spacing:3px;color:#987027">ZEE LEARN ACADEMY</p><h2>Certificate of Achievement</h2><p>This certificate is proudly presented to</p><h1 id="certName" style="color:#4b247d">Student Name</h1><p>for completing all available starter lessons in</p><h2 id="certLevel">Primary 1–3</h2><p>Keep learning, growing and achieving.</p><p style="margin-top:45px">_________________________<br>Academy Representative</p><p id="certDate" class="muted"></p></div><div class="no-print"><button class="gold" onclick="window.print()">Print / Save as PDF</button><button class="soft" onclick="document.getElementById('certificateArea').classList.add('hidden')">Close</button></div></section>
+<section class="card no-print"><h2>About</h2><p>Zee Learn Academy is an independent learning project. Available lessons are starter materials based on common Nigerian school topics. The subject list includes additional curriculum areas that are being prepared; a Coming soon label means lessons are not available yet. Check them against your school's current scheme of work and approved textbooks. This is not an official NERDC certification.</p></section>
+</main>
+<footer>© Zee Learn Academy · Owner: ZaynabCouture</footer>
+<script>
+const data={
+p13:{
+"Mathematics":[
+["Counting and number names","Numbers help us count. Numerals include 1, 2, 3; number names include one, two, three.","What comes after 19?",["18","20","21"],1],
+["Addition","Addition joins groups together. Example: 3 + 2 = 5.","What is 6 + 4?",["8","9","10"],2],
+["Subtraction","Subtraction means taking away. Example: 7 − 3 = 4.","What is 9 − 5?",["3","4","5"],1],
+["Shapes","A triangle has three sides. A square has four equal sides. A circle is round.","How many sides does a triangle have?",["2","3","4"],1],
+["Place value","In 24, the digit 2 means two tens and the digit 4 means four ones.","What is the value of 3 in  thirty-five (35)?",["3","30","5"],1]],
+"English":[
+["Alphabet","The English alphabet has 26 letters. Letters have capital and small forms.","Which is a capital letter?",["b","D","e"],1],
+["Naming words","A noun names a person, place, animal or thing.","Which word is a noun?",["run","school","quickly"],1],
+["Action words","A verb is an action or doing word, such as jump, read or write.","Which is an action word?",["chair","sing","blue"],1],
+["Describing words","An adjective describes a noun. Examples include tall, clean and happy.","Which word describes a noun?",["beautiful","write","slowly"],0],
+["Simple sentences","A sentence expresses a complete thought and begins with a capital letter.","Which is written as a sentence?",["the big dog","The dog runs.","runs dog"],1]],
+"Basic Science":[
+["Living things","Living things need food, water and air. They grow. Examples include people, plants and animals.","Which is living?",["stone","goat","chair"],1],
+["Body parts","We use our eyes to see and ears to hear.","Which body part helps us hear?",["nose","ear","hand"],1],
+["Plants","Roots hold plants in soil and absorb water. Leaves help plants make food.","Which part absorbs water from soil?",["root","flower","fruit"],0],
+["Sources of water","Rain, rivers, lakes and wells are sources of water. Water should be kept clean.","Which is a natural source of water?",["river","plastic cup","desk"],0],
+["Keeping clean","Washing hands with soap and clean water helps remove dirt and germs.","When should you wash your hands?",["before eating","never","only once a year"],0]],
+"Computer Studies":[
+["What is a computer?","A computer is an electronic device that processes data and gives information.","A computer is an _____ device.",["electronic","wooden","cooking"],0],
+["Computer parts","A monitor displays information. A keyboard is used for typing.","Which part is used for typing?",["monitor","keyboard","speaker"],1],
+["Computer safety","Keep food and drinks away from computers. Handle devices gently.","What should you keep away from a computer?",["water and food","a notebook","a school bag"],0],
+["Using a mouse","A computer mouse helps you point, click and select items on the screen.","Which device helps you point and click?",["mouse","speaker","printer"],0],
+["Uses of computers","Computers can help people learn, write, calculate, communicate and store information.","Which is a use of a computer?",["learning","watering a plant","sweeping a floor"],0]]
+},
+p46:{
+"Mathematics":[
+["Multiplication","Multiplication is repeated addition. 4 × 3 means four groups of three, which equals 12.","What is 6 × 4?",["20","24","28"],1],
+["Fractions","A fraction shows part of a whole. In 1/2, one of two equal parts is selected.","What does the denominator show?",["equal parts in the whole","the colour","the date"],0],
+["Division","Division shares a quantity into equal groups. 12 ÷ 3 = 4.","What is 20 ÷ 5?",["4","5","6"],0],
+["Perimeter","Perimeter is the total distance around the outside of a shape.","Find the perimeter of a square with side 3 cm.",["6 cm","9 cm","12 cm"],2],
+["Decimals","A decimal uses a point to show parts of a whole. For example, 0.5 is one half.","Which decimal means five tenths?",["0.5","5.0","0.05"],0]],
+"English":[
+["Parts of speech","Nouns name, verbs show actions and adjectives describe nouns.","Which is an adjective?",["beautiful","dance","table"],0],
+["Punctuation","A full stop ends a statement. A question mark ends a question.","Which mark ends a question?",[".","?","!"],1],
+["Pronouns","A pronoun is used in place of a noun. Examples include he, she, it and they.","Which word is a pronoun?",["they","market","jump"],0],
+["Comprehension","Reading comprehension means understanding information in a passage.","What should you do to understand a passage?",["read carefully","skip every line","ignore the title"],0],
+["Tenses","Present tense describes an action happening now or regularly. Past tense describes an action already done.","Which sentence is in the past tense?",["I walk home.","I walked home.","I will walk home."],1]],
+"Basic Science":[
+["States of matter","Matter commonly exists as solid, liquid or gas. Ice is solid; water is liquid.","Which is a liquid?",["stone","water","air"],1],
+["Water cycle","The sun heats water and causes evaporation. Vapour cools and forms clouds.","What is water changing to vapour called?",["freezing","evaporation","melting"],1],
+["Food nutrients","Food provides nutrients. A balanced diet includes different food groups in suitable amounts.","Which food group helps build and repair the body?",["protein foods","sweets only","soft drinks"],0],
+["Simple machines","A lever is a simple machine that can help lift or move a load.","Which is a simple machine?",["lever","cloud","leaf"],0],
+["The environment","The environment includes living and non-living things around us. Keep it clean and avoid littering.","Which action helps the environment?",["put rubbish in a bin","dump waste in a stream","burn plastic anywhere"],0]],
+"Computer Studies":[
+["Input and output","A keyboard is an input device. A monitor is an output device.","Which is an output device?",["keyboard","mouse","monitor"],2],
+["Files and folders","A file stores information. A folder helps organise files.","What is a folder used for?",["organising files","washing a computer","charging a phone"],0],
+["Keyboard skills","The keyboard has letter, number and function keys. The space bar inserts spaces.","Which key makes a space?",["Enter","Space bar","Shift"],1],
+["Word processing","A word processor is used to create and edit text documents.","Which task can a word processor do?",["type a letter","cook food","wash clothes"],0],
+["Responsible use","Use computers respectfully. Do not damage equipment or access another person's files without permission.","What is responsible computer use?",["respecting other users","deleting others' work","sharing private passwords"],0]]
+},
+jss:{
+"Mathematics":[
+["Integers","Integers include positive and negative whole numbers and zero.","What is −3 + 5?",["−8","2","8"],1],
+["Algebra","In 3x + 2, x is a variable. Substitute a value to evaluate the expression.","If x = 2, what is 3x + 2?",["6","8","10"],1],
+["Fractions and percentages","A percentage is a fraction out of 100. 25% means 25 out of 100.","What is 50% of 80?",["20","40","60"],1],
+["Angles","An acute angle is less than 90 degrees. A right angle is exactly 90 degrees.","How many degrees are in a right angle?",["45°","90°","180°"],1],
+["Simple equations","To solve x + 4 = 9, subtract 4 from both sides. Therefore x = 5.","Solve x + 3 = 8.",["3","5","11"],1]],
+"English":[
+["Subject and predicate","The subject tells who or what a sentence is about. The predicate tells what the subject does.","In 'The girl sings', what is the subject?",["sings","The girl","girl sings"],1],
+["Tenses","Tense shows the time of an action. 'Wrote' is past tense.","Which is past tense?",["write","writes","wrote"],2],
+["Concord","Subject-verb agreement means the verb agrees with its subject in number and person.","Choose the correct sentence.",["She go to school.","She goes to school.","She going school."],1],
+["Synonyms","Synonyms are words with similar meanings. 'Begin' and 'start' are synonyms.","Which word is a synonym of 'rapid'?",["slow","quick","late"],1],
+["Paragraph writing","A paragraph develops one main idea using related sentences.","What should a paragraph mainly contain?",["one main idea","unrelated words","only punctuation"],0]],
+"Basic Science":[
+["Cells","The cell is the basic structural and functional unit of living things.","What is the basic unit of life?",["organ","cell","system"],1],
+["Force","A force is a push or pull. It can change an object's motion or shape.","A push or pull is called a:",["force","temperature","mixture"],0],
+["Photosynthesis","Green plants use light energy to make food from water and carbon dioxide.","Which is needed for photosynthesis?",["sunlight","plastic","sand only"],0],
+["Human digestion","Digestion breaks food into simpler substances that the body can absorb.","Where does digestion begin?",["mouth","knee","elbow"],0],
+["Energy","Energy is the ability to do work. Forms include heat, light, sound and electrical energy.","Which is a form of energy?",["sound","wooden chair","soil"],0]],
+"Computer Studies":[
+["Hardware and software","Hardware is the physical computer equipment. Software is programs and instructions.","Which is software?",["keyboard","operating system","monitor"],1],
+["Internet safety","Keep personal information private. Tell a trusted adult about suspicious messages.","What should you do with your password?",["share publicly","keep it private","post it online"],1],
+["Data and information","Data are raw facts. Information is data that has been processed into a useful form.","Processed data is called:",["information","hardware","electricity"],0],
+["Computer networks","A computer network connects devices so they can share information and resources.","Why are computers networked?",["to share resources","to make screens heavier","to stop all communication"],0],
+["Presentation software","Presentation software helps create slides to communicate ideas to an audience.","What is a slide used for?",["presenting information","washing a keyboard","storing drinking water"],0]]
+},
+ss:{
+"Mathematics":[
+["Quadratic equations","A quadratic equation has a highest variable power of 2.","What is the highest power in a quadratic equation?",["1","2","3"],1],
+["Mean","The mean is the sum of values divided by the number of values.","Find the mean of 2, 4 and 6.",["3","4","6"],1],
+["Simultaneous equations","Simultaneous equations are solved together to find values that satisfy both equations.","If x + y = 7 and x = 3, what is y?",["3","4","10"],1],
+["Probability","Probability measures how likely an event is. It ranges from 0 (impossible) to 1 (certain).","What is the probability of a certain event?",["0","1","1/2"],1],
+["Trigonometry","In a right-angled triangle, sine of an angle equals opposite side divided by hypotenuse.","Which ratio defines sine?",["opposite/hypotenuse","adjacent/opposite","hypotenuse/adjacent"],0]],
+"English":[
+["Formal writing","Formal writing uses a respectful, structured style for official communication.","Which is usually formal?",["application letter","chat with a friend","casual joke"],0],
+["Voice","In active voice the subject performs the action. In passive voice the subject receives it.","'The ball was kicked by Musa' is:",["active","passive","a question"],1],
+["Literary devices","A metaphor describes one thing as another to create meaning or comparison.","'Time is a thief' is an example of:",["metaphor","rhyme","question"],0],
+["Summary writing","A summary gives the main points of a passage briefly, using your own words.","A good summary should be:",["brief and relevant","longer than the passage","full of unrelated details"],0],
+["Argumentative writing","Argumentative writing presents a position and supports it with reasons and evidence.","What strengthens an argument?",["relevant evidence","name-calling","unrelated stories"],0]],
+"Basic Science":[
+["Ecosystems","An ecosystem includes living organisms and their non-living environment interacting.","Which is non-living?",["grass","fish","sunlight"],2],
+["Electric circuits","An electric circuit is a complete path through which current flows.","Current flows when the path is:",["complete","broken","missing"],0],
+["Genetics","Genes carry inherited information from parents to offspring.","Where are genes found?",["chromosomes","shoes","clouds"],0],
+["Ecological balance","Ecological balance involves interactions among organisms and their environment.","Which can disrupt ecological balance?",["pollution","tree planting","protecting habitats"],0],
+["Acids and bases","Acids and bases have different chemical properties. Indicators can help identify them.","Litmus paper is used as an:",["indicator","fuel","metal"],0]],
+"Computer Studies":[
+["Algorithms","An algorithm is a step-by-step method for solving a problem.","What is an algorithm?",["step-by-step instructions","a screen","a printer cable"],0],
+["Cybersecurity","Strong unique passwords and software updates help protect accounts and devices.","Which improves account security?",["reusing one weak password","strong unique passwords","sharing login details"],1],
+["Database","A database is an organised collection of related data that can be stored and retrieved.","What is a database used for?",["organising data","boiling water","printing money"],0],
+["Programming","A programming language is used to write instructions that a computer can execute.","What does a program contain?",["instructions","sand","electric wires only"],0],
+["Computer ethics","Computer ethics are principles for responsible and fair use of technology.","Which is ethical computer behaviour?",["respecting privacy","stealing passwords","copying private files without permission"],0]]
+}};
+const primary13 = {
+"Basic Science and Technology":[
+["Living and non-living things","Living things grow and need air, water and food. Examples are people, goats and trees. Non-living things do not grow or feed themselves, such as stones and chairs.","Which one is a living thing?",["stone","goat","chair"],1],
+["Our five senses","We use our eyes to see, ears to hear, nose to smell, tongue to taste and skin to feel.","Which sense organ helps us smell?",["nose","ear","eye"],0],
+["Weather","Weather describes the condition of the air outside. It may be sunny, rainy, cloudy or windy.","Which weather brings rain?",["rainy","sunny","dry"],0]
+],
+"Physical and Health Education":[
+["Why we exercise","Exercise keeps the body active and strong. Walking, running and jumping are examples of exercise.","Which is an exercise?",["sleeping","running","sitting"],1],
+["Personal hygiene","Personal hygiene means keeping the body clean. Bathe regularly, brush your teeth and wear clean clothes.","What should you use to brush your teeth?",["toothbrush","spoon","ruler"],0],
+["Safe play","Play in a safe place, follow rules and avoid pushing others. Tell an adult if someone is hurt.","What should you do when a friend is hurt?",["laugh","tell an adult","hide it"],1]
+],
+"Social and Citizenship Studies":[
+["My family","A family is a group of people related by birth, marriage or care. Family members can support and help one another.","Which is a helpful family action?",["helping one another","fighting always","wasting food"],0],
+["People in our community","A community is a place where people live and work together. Teachers, nurses, farmers and traders provide services.","Who helps sick people in a clinic?",["nurse","pilot","carpenter"],0],
+["Rules at school","School rules help everyone learn and stay safe. Listen to the teacher, take turns and care for school property.","Why do schools have rules?",["to keep order and safety","to stop learning","to spoil books"],0]
+],
+"Cultural and Creative Arts (CCA)":[
+["Lines and shapes in art","Artists use lines and shapes to make pictures and designs. A circle, square and triangle are shapes.","Which shape has three sides?",["circle","triangle","square"],1],
+["Colours","Red, yellow and blue are primary colours. We can use colours to make artwork bright and interesting.","Which is a primary colour?",["blue","pink","brown"],0],
+["Music and rhythm","Music can be made with the voice and instruments. Rhythm is a pattern of sounds and beats.","What can make music?",["singing","silence only","sleeping"],0]
+],
+"Nigerian Languages":[
+["Greetings in a Nigerian language","People use greetings to show respect. In Hausa, 'Sannu' is a common greeting. Other Nigerian languages have their own greetings.","Which is a common Hausa greeting?",["Sannu","Merci","Goodbye"],0],
+["Names of familiar things","Learning the names of people, animals and objects helps us communicate. The names differ across Nigerian languages.","Which item is commonly found in a classroom?",["book","cloud","river"],0],
+["Respectful words","Polite words help us speak kindly. Learn the respectful greetings and expressions used in your home language.","Which action shows respect?",["greeting elders politely","shouting at everyone","interrupting people"],0]
+],
+"Christian Religious Studies / Islamic Studies":[
+["Good behaviour","Religious and moral teaching encourages kindness, honesty and care for others. Treat people fairly.","Which action is honest?",["telling the truth","taking what is not yours","lying"],0],
+["Helping others","Helping people in need is a good action. We can share, comfort others and assist at home or school.","Which action helps others?",["sharing with someone in need","mocking a friend","hiding someone's book"],0],
+["Care for creation","People should care for the environment and avoid waste. Keep water sources and surroundings clean.","How can we care for our surroundings?",["throwing rubbish anywhere","keeping the area clean","blocking drains"],1]
+],
+"History":[
+["What is history?","History is the study of people and events from the past. We learn about the past through stories, records and objects.","History helps us learn about:",["the past","only tomorrow","the weather"],0],
+["Family history","Family history includes stories about relatives and important events in a family. Older relatives may share memories.","Who may tell you stories about your family past?",["grandparents","strangers only","no one"],0],
+["Important places","Communities have places that are important to their history, such as old buildings, markets and monuments.","Which may be a historical place?",["an old monument","a new pencil","a plate of food"],0]
+],
+"Digital Technologies":[
+["Digital devices","A digital device is an electronic tool that works with information. Examples include phones, tablets and computers.","Which is a digital device?",["tablet","wooden spoon","stone"],0],
+["Using devices safely","Use devices with adult guidance. Keep food and liquids away and do not share private details with strangers.","What should you keep private online?",["your password","a public school subject","the colour blue"],0],
+["Learning with technology","Technology can help us read, practise numbers and find information with guidance from a trusted adult.","Which is a useful learning activity on a device?",["practising spelling","sharing passwords","opening unknown links"],0]
+],
+"Pre-vocational Studies":[
+["Useful work at home","People do useful work at home and in the community. Examples include cleaning, gardening and arranging books.","Which is a useful home task?",["sweeping the floor","breaking a cup","scattering rubbish"],0],
+["Tools and their uses","Tools help us do tasks. A broom sweeps, a hoe loosens soil and scissors cut paper with care.","Which tool is used for sweeping?",["broom","cup","shoe"],0],
+["Safety with tools","Use tools carefully and ask an adult for help with sharp or heavy tools. Store tools safely after use.","What should a child do before using a sharp tool?",["ask an adult","run with it","play with it"],0]
+]
+};
+const primary46 = {
+"Basic Science and Technology":[
+["Classification of living things","Living things can be grouped by shared features. Plants usually make their own food, while animals obtain food from other sources.","Which group usually makes its own food?",["plants","animals","rocks"],0],
+["The human skeleton","The skeleton is the framework of bones in the body. It supports the body and protects some organs.","Which part protects the brain?",["skull","ankle","finger"],0],
+["Simple electricity safety","Electricity is useful but can be dangerous. Never touch exposed wires or electrical sockets with wet hands.","What should you never touch?",["exposed wires","a book","a pencil"],0]
+],
+"Physical and Health Education":[
+["Fitness components","Fitness includes strength, flexibility, endurance and speed. Regular activity helps improve fitness.","Which is a component of fitness?",["flexibility","laziness","hunger"],0],
+["Balanced diet","A balanced diet contains different food groups in suitable amounts. Clean water is also important.","Why do we need a balanced diet?",["to support growth and health","to avoid all exercise","to replace sleep"],0],
+["First aid basics","First aid is immediate help given to an injured or suddenly ill person. Inform a responsible adult and do not give unknown medicines.","What should you do if someone is injured at school?",["tell a teacher","hide the injury","give random medicine"],0]
+],
+"Social and Citizenship Studies":[
+["Rights and responsibilities","Children have rights such as education and protection. They also have responsibilities such as respecting others and caring for shared property.","Which is a responsibility?",["respecting others","damaging school property","bullying classmates"],0],
+["Leadership and cooperation","Good leaders listen, act fairly and help groups work towards shared goals. Cooperation means working together.","What is cooperation?",["working together","refusing all help","fighting over tasks"],0],
+["Community services","Community services include schools, health centres, roads and sanitation. People can help protect these services.","Which is a community health service?",["health centre","toy shop","football"],0]
+],
+"Cultural and Creative Arts (CCA)":[
+["Pattern and design","A pattern is a repeated arrangement of lines, shapes or colours. Patterns appear in fabrics, buildings and artworks.","What makes a pattern?",["repetition","random damage","silence"],0],
+["Traditional arts and crafts","Nigerian communities have varied arts and crafts, including weaving, pottery, carving and beadwork.","Which is a craft?",["pottery","running","sleeping"],0],
+["Drama and expression","Drama uses speech, movement and expression to present a story or idea. Performers should respect one another.","What can actors use to express feelings?",["facial expressions","a calculator only","silence in every scene"],0]
+],
+"Nigerian Languages":[
+["Listening and speaking","Listen carefully when someone speaks your home or chosen Nigerian language. Take turns and respond clearly.","Good communication includes:",["listening carefully","interrupting always","shouting"],0],
+["Building vocabulary","Vocabulary means the words we know and use. Learn words for family, food, school and the environment in your language.","What does vocabulary mean?",["words we know and use","only numbers","a type of shoe"],0],
+["Proverbs and sayings","Proverbs are short traditional sayings that express advice or wisdom. Their meanings may go beyond the literal words.","What do proverbs often communicate?",["wisdom or advice","weather reports only","mathematical symbols"],0]
+],
+"Christian Religious Studies / Islamic Studies":[
+["Truthfulness and trust","Truthfulness means speaking honestly. Trust grows when people keep promises and act responsibly.","Which action builds trust?",["keeping a promise","spreading false stories","taking others' property"],0],
+["Peaceful living","People can live peacefully by listening, forgiving, settling disagreements calmly and respecting differences.","How should disagreements be handled?",["calm discussion","violence","insults"],0],
+["Charity and service","Giving and serving others can strengthen a community. Help should be offered respectfully and without humiliating anyone.","Which is an act of service?",["helping an elderly neighbour","mocking someone","wasting food"],0]
+],
+"History":[
+["Sources of history","Historians use oral accounts, written records, photographs, buildings and objects to study the past.","Which is a source of history?",["an old photograph","a future plan","a weather forecast"],0],
+["Nigeria's cultural heritage","Nigeria has many cultural groups, languages, festivals, crafts and traditions. These contribute to the country's heritage.","What is cultural heritage?",["traditions and things passed down","only new gadgets","a school timetable"],0],
+["Local history","Local history studies events and people in a particular community. Community elders and records can help preserve it.","Who may help explain local history?",["community elders","a random traffic light","a calculator"],0]
+],
+"Digital Technologies":[
+["Input and output devices","Input devices send data to a computer, while output devices present results. A keyboard is input and a monitor is output.","Which is an output device?",["monitor","keyboard","mouse"],0],
+["Responsible internet use","Use trusted websites, check information and ask an adult when something online feels unsafe. Do not share passwords.","What should you do with your password?",["keep it private","post it publicly","send it to strangers"],0],
+["Files and folders","Files store information. Folders help organise files so they are easier to find.","What is a folder used for?",["organising files","washing a device","charging a battery"],0]
+],
+"Pre-vocational Studies":[
+["Agriculture around us","Agriculture includes growing crops and rearing animals. It provides food and raw materials.","Which is an agricultural activity?",["growing maize","playing a video","repairing a television"],0],
+["Food and nutrition basics","Food supplies energy and nutrients for growth and body functions. Wash hands and food before preparing meals.","What should you do before preparing food?",["wash your hands","touch rubbish","use dirty water"],0],
+["Enterprise and useful skills","A useful skill can help solve a problem or provide a service. Examples include sewing, gardening and simple repairs with supervision.","Which is a useful skill?",["sewing","littering","wasting materials"],0]
+],
+"Agricultural Science":[
+["Parts of a plant","Roots absorb water, stems support the plant, leaves make food and flowers help many plants reproduce.","Which part absorbs water?",["roots","flower","fruit"],0],
+["Farm tools","A hoe can loosen soil and a watering can supplies water. Use tools safely and store them after work.","Which tool can loosen soil?",["hoe","plate","pillow"],0],
+["Crop care","Crops need suitable soil, water, sunlight and protection from pests. Remove weeds carefully to reduce competition.","Why do farmers remove weeds?",["to reduce competition with crops","to stop sunlight","to damage crops"],0]
+],
+"Business Studies":[
+["Needs and wants","Needs are things people must have, such as food and shelter. Wants are things people would like to have.","Which is a basic need?",["food","a luxury toy","extra jewellery"],0],
+["Saving money","Saving means keeping some money for future use. A simple budget helps plan spending.","Why do people save money?",["for future needs","to lose it","to spend without planning"],0],
+["Buying and selling","A buyer pays for goods or services. A seller provides goods or services in exchange for payment.","Who provides goods for sale?",["seller","buyer only","visitor"],0]
+]
+};
+
+// Add starter lessons for Primary subjects. Existing lessons are retained.
+for (const [name, lessons] of Object.entries(primary13)) data.p13[name] = [...(data.p13[name] || []), ...lessons];
+for (const [name, lessons] of Object.entries(primary46)) data.p46[name] = [...(data.p46[name] || []), ...lessons];
+
+// V8 subject expansion: separate religious studies and agricultural science.
+const newSubjectLessons = {
+  p13: {
+    "Islamic Religious Studies": [
+      ["Allah is the Creator", "Islam teaches that Allah is the Creator of all things. Muslims show gratitude by doing good and caring for creation.", "Who is the Creator in Islam?", ["Allah", "A farmer", "A teacher"], 0],
+      ["Good manners in Islam", "Muslims are taught to speak kindly, tell the truth, respect parents and help people.", "Which action shows good manners?", ["Telling the truth", "Taking another person's things", "Insulting a friend"], 0],
+      ["Cleanliness", "Cleanliness is important in Islam. Muslims keep their bodies, clothes and surroundings clean.", "Which action helps keep us clean?", ["Washing our hands", "Throwing rubbish on the floor", "Drinking dirty water"], 0]
+    ],
+    "Christian Religious Studies": [
+      ["God's creation", "Christian teaching describes God as the Creator. People are encouraged to care for the world and living things.", "What should people do for the environment?", ["Care for it", "Destroy it", "Throw rubbish everywhere"], 0],
+      ["Love your neighbour", "Christian teaching encourages people to love and treat others with kindness and fairness.", "Which action shows love for a neighbour?", ["Helping someone in need", "Bullying a classmate", "Stealing a friend's book"], 0],
+      ["Truthfulness", "Christians are taught to speak truthfully and keep their promises.", "Which action is truthful?", ["Admitting the truth", "Telling lies", "Blaming an innocent person"], 0]
+    ],
+    "Agricultural Science": [
+      ["What is agriculture?", "Agriculture is the growing of crops and rearing of animals. It provides food and useful materials.", "Which is an agricultural activity?", ["Growing beans", "Playing a game", "Watching television"], 0],
+      ["Farm plants", "Farmers grow crops such as maize, rice, beans and vegetables. Different crops provide different foods.", "Which is a crop?", ["Maize", "Plastic", "Glass"], 0],
+      ["Farm animals", "Farm animals such as goats, sheep, poultry and cattle can provide food and other useful products.", "Which is a farm animal?", ["Goat", "Stone", "Chair"], 0]
+    ]
+  },
+  p46: {
+    "Islamic Religious Studies": [
+      ["The five pillars of Islam", "The five pillars are Shahadah, Salah, Zakah, Sawm and Hajj. They are central acts of worship in Islam.", "Which pillar involves the daily prayers?", ["Salah", "Hajj", "Zakah"], 0],
+      ["The Qur'an", "The Qur'an is the holy book of Islam. Muslims recite, study and learn from its teachings.", "What is the holy book of Islam?", ["The Qur'an", "The Bible", "A dictionary"], 0],
+      ["Respect and kindness", "Islam teaches respect for parents, neighbours and other people, and encourages fairness and compassion.", "How should we treat our neighbours?", ["With respect", "With cruelty", "By damaging their property"], 0]
+    ],
+    "Christian Religious Studies": [
+      ["The Bible", "The Bible is the holy book of Christianity. It contains writings that Christians read and study.", "What is the holy book of Christianity?", ["The Bible", "The Qur'an", "An atlas"], 0],
+      ["The Ten Commandments", "The Ten Commandments are biblical teachings that guide moral conduct, including honesty and respect.", "Which action agrees with the command to respect others?", ["Honouring parents", "Stealing", "Giving false testimony"], 0],
+      ["Forgiveness and peace", "Christian teaching encourages forgiveness, peaceful living and care for people in need.", "What can help settle a disagreement peacefully?", ["Calm discussion and forgiveness", "Fighting", "Spreading rumours"], 0]
+    ],
+    "Agricultural Science": [
+      ["Soil types", "Common soil types include sandy, clayey and loamy soil. Loamy soil is often suitable for many crops because it holds moisture and drains well.", "Which soil is often suitable for many crops?", ["Loamy soil", "Pure gravel", "Plastic"], 0],
+      ["Farm tools and safety", "A hoe loosens soil, a cutlass clears vegetation and a watering can supplies water. Tools must be handled safely.", "Which tool is commonly used to loosen soil?", ["Hoe", "Plate", "Pillow"], 0],
+      ["Crop production", "Healthy crops need suitable soil, water, sunlight and care. Farmers control weeds and pests to protect crops.", "Why do farmers control weeds?", ["To reduce competition for resources", "To stop crops growing", "To remove all soil"], 0]
+    ]
+  },
+  jss: {
+    "Islamic Religious Studies": [
+      ["Sources of Islamic teaching", "The Qur'an and Sunnah are the primary sources of Islamic guidance. The Sunnah records the teachings and example of Prophet Muhammad (peace be upon him).", "Which is a primary source of Islamic guidance?", ["The Qur'an", "A weather chart", "A road map"], 0],
+      ["Worship and responsibility", "Islamic worship includes prayer, fasting, charity and pilgrimage. These practices encourage discipline and responsibility.", "Which practice involves giving obligatory charity?", ["Zakah", "Sawm", "Hajj"], 0],
+      ["Good character", "Truthfulness, patience, justice and kindness are important qualities encouraged in Islam.", "Which quality supports peaceful community life?", ["Justice", "Dishonesty", "Cruelty"], 0]
+    ],
+    "Christian Religious Studies": [
+      ["The life and teachings of Jesus", "The Gospels in the New Testament describe the life and teachings of Jesus, including love, service and forgiveness.", "Where are accounts of Jesus' life found?", ["The Gospels", "A dictionary", "A timetable"], 0],
+      ["The early Church", "The Acts of the Apostles describes the growth of the early Christian community and the work of the apostles.", "Which New Testament book describes the early Church?", ["Acts of the Apostles", "Genesis", "Psalms"], 0],
+      ["Christian values", "Christian values include love, honesty, forgiveness, humility and service to others.", "Which is a Christian value?", ["Forgiveness", "Revenge", "Dishonesty"], 0]
+    ],
+    "Agricultural Science": [
+      ["Agriculture and the economy", "Agriculture provides food, employment and raw materials for industries. It also supports trade and rural communities.", "Which is an economic contribution of agriculture?", ["Providing employment", "Stopping food production", "Reducing all trade"], 0],
+      ["Farm production systems", "Crop farming, livestock production, mixed farming and fish farming are examples of agricultural production systems.", "Keeping fish for sale is called:", ["Fish farming", "Crop rotation", "Weaving"], 0],
+      ["Soil fertility", "Soil fertility is the ability of soil to supply nutrients needed by plants. Compost and suitable manure can improve soil fertility.", "Which can add organic matter to soil?", ["Compost", "Plastic bags", "Broken glass"], 0]
+    ]
+  },
+  ss: {
+    "Islamic Religious Studies": [
+      ["The Qur'an and its preservation", "The Qur'an is the central scripture of Islam. Its preservation, recitation and interpretation are important areas of Islamic study.", "What is the central scripture of Islam?", ["The Qur'an", "The New Testament", "The Torah alone"], 0],
+      ["Hadith and Sunnah", "Hadith reports describe sayings, actions and approvals of Prophet Muhammad (peace be upon him); together they inform understanding of the Sunnah.", "Hadith reports are associated with:", ["The sayings and actions of the Prophet", "Modern weather forecasts", "Agricultural tools"], 0],
+      ["Islamic ethics and society", "Islamic ethics address justice, trust, family responsibilities, charity and the rights of others.", "Which principle promotes fair treatment?", ["Justice", "Fraud", "Oppression"], 0]
+    ],
+    "Christian Religious Studies": [
+      ["The structure of the Bible", "The Christian Bible contains the Old Testament and New Testament, with different books, genres and historical settings.", "Which two major sections make up the Christian Bible?", ["Old and New Testaments", "Poetry and Geography", "History and Chemistry"], 0],
+      ["The ministry of Jesus", "The Gospel accounts describe Jesus' teaching, healing, parables, death and resurrection, central to Christian belief.", "In which part of the Bible are the four Gospels found?", ["New Testament", "Old Testament", "Neither section"], 0],
+      ["Christian ethics", "Christian ethics include love of neighbour, integrity, forgiveness, justice and service.", "Which action reflects integrity?", ["Keeping an honest record", "Falsifying accounts", "Cheating others"], 0]
+    ],
+    "Agricultural Science": [
+      ["Agricultural ecology", "Agricultural ecology studies relationships among crops, livestock, soil, water, climate and other organisms in farming systems.", "What does agricultural ecology study?", ["Relationships within farming systems", "Only market prices", "Only farm machinery"], 0],
+      ["Soil conservation", "Soil conservation methods include cover cropping, contour farming, mulching and maintaining vegetation to reduce erosion.", "Which practice can reduce soil erosion?", ["Mulching", "Removing all vegetation", "Leaving soil bare on slopes"], 0],
+      ["Sustainable agriculture", "Sustainable agriculture aims to produce food while protecting soil, water, biodiversity and the long-term ability to farm.", "What is a goal of sustainable agriculture?", ["Protecting resources for the future", "Depleting soil nutrients", "Wasting water"], 0]
+    ]
+  }
+};
+for (const [level, subjects] of Object.entries(newSubjectLessons)) {
+  for (const [subject, lessons] of Object.entries(subjects)) data[level][subject] = lessons;
+}
+
+// V8 Civic Education expansion: age-appropriate starter lessons for every level.
+data.p13["Civic Education"] = [
+  ["Living together in a community", "A community is a group of people who live or work in the same area. People help one another and follow shared rules.", "What is a community?", ["People living or working together", "Only one person", "A type of food"], 0],
+  ["Rules and good behaviour", "Rules guide behaviour at home, in school and in public places. They help people stay safe and treat one another fairly.", "Why do we follow school rules?", ["To keep everyone safe and ready to learn", "To spoil books", "To stop people helping"], 0],
+  ["Helping others", "Good citizens show kindness, respect other people and care for shared places such as classrooms and playgrounds.", "Which action helps the community?", ["Putting rubbish in a bin", "Damaging public property", "Bullying a neighbour"], 0]
+];
+data.p46["Civic Education"] = [
+  ["Rights and responsibilities of children", "Children have rights such as education, care and protection. They also have responsibilities, including respecting others and following fair rules.", "Which is a responsibility of a pupil?", ["Respecting other people", "Destroying school property", "Preventing others from learning"], 0],
+  ["National symbols", "National symbols represent a country. Nigeria's symbols include the national flag, coat of arms and national anthem.", "Which is a symbol of Nigeria?", ["The national flag", "A classroom desk", "A market basket"], 0],
+  ["Peace and tolerance", "Tolerance means respecting people who may have different beliefs, languages or customs. Peaceful discussion can help settle disagreements.", "What is a peaceful way to solve a disagreement?", ["Listen and discuss calmly", "Fight", "Spread rumours"], 0]
+];
+data.jss["Civic Education"] = [
+  ["Citizenship and national identity", "Citizenship is the legal membership of a country. Citizens have rights and duties and can contribute to their communities.", "What does citizenship describe?", ["Membership of a country", "Membership of a sports club only", "A school subject timetable"], 0],
+  ["Human rights and duties", "Human rights protect the dignity and freedoms of people. Duties include obeying lawful rules, respecting others and contributing to society.", "Which action respects the rights of others?", ["Allowing others to express their views peacefully", "Discriminating against classmates", "Damaging another person's property"], 0],
+  ["Democracy and participation", "Democracy is a system in which people participate in choosing leaders and influencing public decisions, usually through elections and other lawful processes.", "Which is a form of civic participation?", ["Taking part in a lawful community meeting", "Destroying public facilities", "Threatening people who disagree"], 0]
+];
+data.ss["Civic Education"] = [
+  ["Constitution and rule of law", "A constitution sets out the basic framework of government and the rights and duties recognised by the state. The rule of law means everyone is subject to the law.", "What is a key idea of the rule of law?", ["Everyone is subject to the law", "Only ordinary citizens obey laws", "Laws apply only when convenient"], 0],
+  ["Democratic values and elections", "Democratic values include participation, accountability, equality and respect for lawful processes. Credible elections depend on rules and informed participation.", "Which value supports democracy?", ["Accountability", "Intimidation", "Discrimination"], 0],
+  ["Public service and accountability", "Public institutions are expected to serve the public and use public resources responsibly. Accountability means explaining decisions and accepting responsibility.", "What does accountability involve?", ["Taking responsibility for decisions", "Hiding misuse of resources", "Avoiding all questions"], 0]
+];
+
+
+// V8 Social Studies expansion: starter lessons for Primary, JSS and SS.
+data.p13["Social and Citizenship Studies"] = [
+  ["Our family and community", "A family is a group of people related by birth, marriage or care. A community is made up of people who live or work in the same area.", "Which group is made up of people living in the same area?", ["Community", "A textbook", "A pencil"], 0],
+  ["People who help us", "Teachers, health workers, farmers, traders and sanitation workers provide services that help communities function.", "Who helps learners gain knowledge at school?", ["Teacher", "Mechanic only", "Passenger"], 0],
+  ["Our environment", "The environment includes the land, water, air, plants, animals and places around us. Keeping it clean helps people and other living things.", "Which action keeps the environment clean?", ["Putting waste in a bin", "Dumping refuse in a stream", "Burning plastic everywhere"], 0]
+];
+data.p46["Social and Citizenship Studies"] = [
+  ["Culture and diversity", "Culture includes language, food, clothing, music, beliefs and customs. Nigeria has many cultural groups, and people can respect one another while keeping their traditions.", "What is one part of culture?", ["Language", "A calculator battery", "A road sign only"], 0],
+  ["Maps and directions", "Maps represent places. A map key explains symbols, while directions such as north, south, east and west help people describe location.", "Which direction is opposite north?", ["South", "East", "West"], 0],
+  ["Needs and wants", "Needs are things people require to live, such as food, water, shelter and basic clothing. Wants are things people would like to have but can manage without.", "Which is a basic need?", ["Clean drinking water", "A luxury watch", "A video game console"], 0]
+];
+data.jss["Social and Citizenship Studies"] = [
+  ["Population and settlement", "Population is the number of people living in a place. Settlements may be rural or urban and develop around resources, work, transport and services.", "What does population mean?", ["Number of people in a place", "Number of roads only", "Amount of rainfall only"], 0],
+  ["Resources and economic activities", "Natural resources include land, water and minerals. People use resources in activities such as farming, fishing, mining, trade and manufacturing.", "Which is an economic activity?", ["Farming", "Sleeping", "Watching clouds"], 0],
+  ["Social problems and solutions", "Communities may face problems such as poor sanitation, insecurity and unemployment. Education, cooperation, fair rules and responsible public services can help address them.", "Which action can help improve community sanitation?", ["Organised waste collection", "Dumping refuse in drains", "Blocking waterways"], 0]
+];
+data.ss["Social and Citizenship Studies"] = [
+  ["Social institutions", "Social institutions such as the family, education, religion, economy and government organise important parts of community life and shape people's roles and relationships.", "Which is an example of a social institution?", ["The family", "A single stone", "A rainfall measurement"], 0],
+  ["Migration and urbanisation", "Migration is the movement of people from one place to another. Urbanisation is the growth in the proportion of people living in towns and cities.", "What is migration?", ["Movement of people from one place to another", "The growth of a plant", "The making of a map key"], 0],
+  ["Sustainable communities", "Sustainable communities use resources responsibly, protect the environment, support livelihoods and plan services so that future generations can also meet their needs.", "Which practice supports a sustainable community?", ["Protecting water sources", "Wasting clean water", "Destroying public green spaces"], 0]
+];
+
+// V8 Physical and Health Education expansion: age-appropriate lessons for every level.
+const pheLessons = {
+ p13: [
+  ["Warm-up and cool-down", "Gentle warm-up movements prepare the body for activity. Slow movements after exercise help the body return to rest.", "What should learners do before vigorous exercise?", ["Warm up gently", "Start sprinting immediately", "Skip all preparation"], 0],
+  ["Healthy food and water", "A variety of foods helps children grow and stay active. Safe drinking water helps the body function well.", "Which drink is best for preventing thirst during activity?", ["Clean water", "Dirty water", "Paint"], 0],
+  ["Playing safely", "Use safe spaces, suitable clothing and agreed rules. Stop and tell an adult if someone is injured.", "What should you do if a player is injured?", ["Tell a responsible adult", "Hide the injury", "Push the player"], 0]
+ ],
+ p46: [
+  ["Components of physical fitness", "Physical fitness includes endurance, strength, flexibility, speed and coordination. Different activities develop different components.", "Which fitness component helps muscles exert force?", ["Strength", "Thirst", "Hunger"], 0],
+  ["Personal health and hygiene", "Regular bathing, clean clothing, handwashing and dental care help prevent the spread of germs.", "When should hands be washed?", ["Before eating and after using the toilet", "Only once a month", "Never"], 0],
+  ["Basic first aid and safety", "First aid is immediate care given before professional help arrives. Report injuries quickly and avoid moving someone with a suspected serious injury unless there is immediate danger.", "Who should be told about an injury at school?", ["A teacher or responsible adult", "Nobody", "Only another injured learner"], 0]
+ ],
+ jss: [
+  ["Principles of training", "A safe fitness programme should use suitable frequency, intensity, time and type of activity. Increase effort gradually and allow rest.", "Why should exercise intensity increase gradually?", ["To reduce risk of injury and allow adaptation", "To guarantee instant results", "To avoid warming up"], 0],
+  ["Sportsmanship and team play", "Sportsmanship means playing fairly, respecting officials and opponents, following rules and accepting results calmly.", "Which action shows good sportsmanship?", ["Respecting the referee's decision", "Insulting opponents", "Cheating to win"], 0],
+  ["Communicable disease prevention", "Handwashing, safe water, vaccination where recommended, good ventilation and staying home when ill can help reduce the spread of infections.", "Which action helps reduce the spread of infection?", ["Washing hands with soap", "Sharing used tissues", "Ignoring hygiene"], 0]
+ ],
+ ss: [
+  ["Fitness assessment and planning", "Fitness assessments can help identify strengths and areas to improve. Activities should match a person's age, health and ability.", "What should guide an individual's exercise plan?", ["Their health, ability and goals", "A stranger's exact routine", "The hardest activity available"], 0],
+  ["Injury prevention and recovery", "Correct technique, suitable equipment, warm-ups, hydration and rest help reduce injury risk. Persistent or serious pain needs appropriate medical attention.", "Which practice can help prevent sports injuries?", ["Using correct technique and warming up", "Ignoring pain", "Using damaged equipment"], 0],
+  ["Lifestyle, stress and wellbeing", "Regular physical activity, adequate sleep, balanced meals and supportive relationships contribute to wellbeing. Rest and help-seeking are important too.", "Which combination supports wellbeing?", ["Activity, sleep and balanced meals", "No sleep and no rest", "Avoiding all social support"], 0]
+ ]
+};
+for (const lv of ["p13", "p46", "jss", "ss"]) {
+  data[lv]["Physical and Health Education"] = [...(data[lv]["Physical and Health Education"] || []), ...pheLessons[lv]];
+}
+
+// V8 Basic Technology expansion: practical, age-appropriate starter lessons.
+const technologyLessons = {
+  p46: [
+    ["Technology around us", "Technology is the use of knowledge, skills and tools to solve problems. Examples include bicycles, phones, cooking tools and water pumps.", "Which is an example of technology?", ["A bicycle", "A cloud", "A river"], 0],
+    ["Common tools and their uses", "A hammer drives nails, a screwdriver turns screws and pliers grip or bend materials. Use tools only with proper guidance.", "Which tool is used to drive a nail?", ["Hammer", "Spoon", "Ruler"], 0],
+    ["Workshop and home safety", "Keep work areas tidy, wear suitable protective equipment and follow instructions. Do not touch sharp or electrical tools without permission.", "What is a safe practice?", ["Following safety instructions", "Running with sharp tools", "Touching exposed wires"], 0]
+  ],
+  jss: [
+    ["Materials and their properties", "Wood, metals, plastics, glass and ceramics have different properties. Choose materials according to strength, flexibility, durability and intended use.", "Which property describes resistance to breaking under force?", ["Strength", "Colour", "Smell"], 0],
+    ["Simple machines", "Levers, pulleys, wheels and axles, inclined planes, wedges and screws help make work easier by changing the size or direction of a force.", "Which simple machine is a sloping surface?", ["Inclined plane", "Pulley", "Wheel and axle"], 0],
+    ["Technical drawing and measurement", "Technical drawings communicate the shape and size of an object. Use drawing instruments carefully and include clear dimensions.", "What do dimensions show on a technical drawing?", ["Measurements", "The object's price only", "Its colour only"], 0]
+  ],
+  ss: [
+    ["Design process and problem solving", "A design process identifies a need, researches possible solutions, develops ideas, makes a prototype and tests it before improvement.", "What should happen after a prototype is tested?", ["Evaluate and improve the design", "Ignore the results", "Remove all measurements"], 0],
+    ["Engineering materials and selection", "Engineers select materials by considering properties, cost, availability, safety and environmental impact. No single material is suitable for every purpose.", "Which factor should influence material selection?", ["Its properties and intended use", "Its name alone", "Its colour alone"], 0],
+    ["Technical drawing and orthographic views", "Technical drawings use standard lines, scales and dimensions. Orthographic projection represents an object using separate views such as front, plan and side.", "Which views are commonly used in orthographic projection?", ["Front, plan and side", "North, south and east", "Hot, cold and warm"], 0]
+  ]
+};
+data.p46["Basic Technology"] = [...(data.p46["Basic Technology"] || []), ...technologyLessons.p46];
+data.jss["Basic Technology"] = [...(data.jss["Basic Technology"] || []), ...technologyLessons.jss];
+data.ss["Technical Drawing"] = [...(data.ss["Technical Drawing"] || []), ...technologyLessons.ss];
+
+// V8 CCA expansion: age-appropriate lessons for JSS and Senior Secondary.
+data.jss["Cultural and Creative Arts (CCA)"] = [
+  ["Elements and principles of art", "Artists use line, shape, form, colour, texture and space. Balance, rhythm, contrast and unity help organise an artwork.", "Which is an element of art?", ["Texture", "Punctuality", "Gravity"], 0],
+  ["Nigerian traditional crafts", "Nigerian creative traditions include pottery, weaving, carving, beadwork, leatherwork and textile decoration. Crafts reflect local materials and cultural knowledge.", "Which is an example of a traditional craft?", ["Pottery", "Typing an email", "Measuring rainfall"], 0],
+  ["Music, dance and drama", "Music combines rhythm, melody and sometimes harmony. Dance uses planned body movement, while drama presents stories through speech and action.", "Which art form tells a story through acting?", ["Drama", "Pottery", "Weaving"], 0],
+  ["Creative design and composition", "A composition arranges visual elements to communicate an idea. Artists plan, sketch, choose materials and review their work.", "What is a useful first step when planning an artwork?", ["Develop an idea and make a sketch", "Destroy the materials", "Avoid choosing a subject"], 0]
+];
+data.ss["Cultural and Creative Arts (CCA)"] = [
+  ["Visual communication and design", "Visual design communicates ideas through images, symbols, typography, colour and layout. Designers consider audience, purpose and clarity.", "What should guide a design choice?", ["Its purpose and audience", "Random decoration only", "The weight of the paper only"], 0],
+  ["Nigerian art heritage", "Nigerian art heritage includes diverse traditions in sculpture, textiles, ceramics, architecture, performance and contemporary visual arts. Artworks can provide evidence about history and identity.", "What can an artwork help us understand?", ["Culture and history", "Only today's weather", "The speed of sound"], 0],
+  ["Music theory and performance", "Musical study may include rhythm, pitch, melody, form and notation. Effective performance requires preparation, listening, expression and ensemble cooperation.", "Pitch in music refers mainly to:", ["How high or low a sound is", "How expensive an instrument is", "How long a concert venue is"], 0],
+  ["Drama, theatre and performance", "Theatre brings together scripts, actors, directing, design and audiences. Production teams use rehearsal, stage movement, lighting and sound to communicate meaning.", "What is the purpose of rehearsal?", ["To prepare and improve a performance", "To replace the script with guesswork", "To prevent actors from learning lines"], 0]
+];
+
+// V8 grouped expansion: make Primary 1–3 Agriculture visible and add SS science starters.
+data.p13["Agricultural Science"] = [
+  ["What agriculture means", "Agriculture includes growing crops and keeping animals. It supplies food and materials people use.", "Which activity is agriculture?", ["Growing maize", "Repairing a radio", "Writing a poem"], 0],
+  ["Farm plants and animals", "Crops such as rice, maize and beans are grown on farms. Animals such as goats, poultry and cattle may also be reared.", "Which of these is a crop?", ["Beans", "Plastic", "Glass"], 0],
+  ["Keeping a farm clean", "Farm areas should be kept tidy. Children should only use farm tools with suitable adult supervision.", "What is a safe practice?", ["Use tools with adult supervision", "Play with sharp tools", "Leave tools on a walkway"], 0]
+];
+data.ss["Biology"] = [
+  ["Characteristics of living things", "Living things carry out life processes such as nutrition, respiration, growth, excretion, movement and reproduction.", "Which is a life process?", ["Respiration", "Rusting of a nail", "Melting ice"], 0],
+  ["Cell structure", "The cell is the basic structural and functional unit of life. Many cells contain a cell membrane, cytoplasm and genetic material; plant cells usually have a cell wall and chloroplasts.", "What is the basic unit of life?", ["Cell", "Organ", "Population"], 0],
+  ["Classification of organisms", "Biologists group organisms using shared features. Classification helps identify and study the diversity of living things.", "Why do scientists classify organisms?", ["To organise and study living things", "To make all organisms identical", "To stop organisms reproducing"], 0]
+];
+data.ss["Chemistry"] = [
+  ["Matter and its states", "Matter has mass and occupies space. Common states are solid, liquid and gas, which differ in shape, volume and particle arrangement.", "Which state has a fixed shape and fixed volume?", ["Solid", "Liquid", "Gas"], 0],
+  ["Elements and compounds", "An element contains one type of atom. A compound contains two or more elements chemically combined in fixed proportions.", "What is a compound?", ["Two or more elements chemically combined", "A physical mixture only", "A single type of atom"], 0],
+  ["Physical and chemical changes", "A physical change does not form a new substance, while a chemical change produces one or more new substances.", "Which is usually a chemical change?", ["Iron rusting", "Ice melting", "Water freezing"], 0]
+];
+data.ss["Physics"] = [
+  ["Physical quantities and measurement", "Physics studies matter, energy and their interactions. Measurements use quantities and standard units, such as metres for length and seconds for time.", "What is the SI unit of length?", ["Metre", "Kilogram", "Second"], 0],
+  ["Motion and speed", "Speed is the distance travelled per unit time. Average speed can be calculated by dividing total distance by total time.", "A car travels 100 km in 2 hours. What is its average speed?", ["50 km/h", "100 km/h", "200 km/h"], 0],
+  ["Force and motion", "A force is a push or pull. Forces can change an object's motion, direction or shape.", "Which is an example of a force?", ["A push on a trolley", "The colour of a book", "The smell of a flower"], 0]
+];
+
+const subjectCatalogue={
+p13:["Mathematics","English","Basic Science and Technology","Agricultural Science","Physical and Health Education","Social and Citizenship Studies","Cultural and Creative Arts (CCA)","Nigerian Languages","Civic Education","Islamic Religious Studies","Christian Religious Studies","History","Digital Technologies","Pre-vocational Studies"],
+p46:["Mathematics","English","Basic Technology","Basic Science and Technology","Physical and Health Education","Social and Citizenship Studies","Cultural and Creative Arts (CCA)","Nigerian Languages","Civic Education","Islamic Religious Studies","Christian Religious Studies","History","Digital Technologies","Pre-vocational Studies","Agricultural Science","Business Studies"],
+jss:["Mathematics","English","Intermediate Science","Basic Technology","Business Studies","Social and Citizenship Studies","Cultural and Creative Arts (CCA)","Physical and Health Education","Digital Technologies","Nigerian Languages","Civic Education","French","History","Agricultural Science","Home Economics","Islamic Religious Studies","Christian Religious Studies","Trade Subjects"],
+ss:{core:["Mathematics","English","Civic Education","Social and Citizenship Studies","Computer Studies","Physical and Health Education","Technical Drawing","Home Management","Foods and Nutrition"],science:["Biology","Chemistry","Physics","Further Mathematics","Agricultural Science","Geography"],arts:["Literature in English","Government","History","Islamic Religious Studies","Christian Religious Studies","Visual Arts","Music"],commercial:["Economics","Accounting","Commerce","Marketing","Geography"]}
+};
+const labels={p13:"Primary 1–3",p46:"Primary 4–6",jss:"Junior Secondary (JSS 1–3)",ss:"Senior Secondary (SS 1–3)"};
+let subjectNow='',state={name:'',done:{},history:[]},quiz=[];
+function load(){try{let s=JSON.parse(localStorage.getItem('zeeV4')||'{}');state={name:s.name||'',done:s.done||{},history:s.history||[]}}catch(e){}document.getElementById('studentName').value=state.name;document.getElementById('welcome').textContent=state.name?'Welcome, '+state.name+'!':'Welcome!';if(state.name)document.getElementById('profileCard').classList.add('hidden');renderSubjects();updateProgress()}
+function save(){try{localStorage.setItem('zeeV4',JSON.stringify(state))}catch(e){alert('Could not save on this browser. Check phone storage settings.')}}
+function saveProfile(){let n=document.getElementById('studentName').value.trim();if(!n){document.getElementById('profileMsg').textContent='Please enter a student name.';return}state.name=n;save();document.getElementById('profileCard').classList.add('hidden');document.getElementById('welcome').textContent='Welcome, '+n+'!'}
+function changeStudent(){document.getElementById('profileCard').classList.remove('hidden');document.getElementById('studentName').value=state.name}
+function key(level,sub,i){return level+'|'+sub+'|'+i}
+function renderSubjects(){let lv=document.getElementById('level').value;let names=[];const trackWrap=document.getElementById('ssTrackWrap');trackWrap.classList.toggle('hidden',lv!=='ss');if(lv==='ss'){let group=document.getElementById('ssTrack').value;names=[...subjectCatalogue.ss.core,...(group==='all'?[...subjectCatalogue.ss.science,...subjectCatalogue.ss.arts,...subjectCatalogue.ss.commercial]:subjectCatalogue.ss[group])];names=[...new Set(names)]}else{names=subjectCatalogue[lv]}let available=names.filter(s=>data[lv]&&data[lv][s]&&data[lv][s].length);document.getElementById('subjectStatus').textContent=available.length+' subjects with starter lessons available. Other listed subjects are being prepared.';document.getElementById('subjects').innerHTML=names.map(s=>{let ready=!!(data[lv]&&data[lv][s]&&data[lv][s].length);return ready?`<button class="subject" onclick="showSubject('${s}')">📘 ${s} · ${data[lv][s].length} lessons</button>`:`<button class="subject" disabled style="opacity:.65;cursor:not-allowed">🔒 ${s} · Coming soon</button>`}).join('');document.getElementById('lessonArea').innerHTML='<h2>Lessons</h2><p>Choose an available subject to see its lessons.</p>';document.getElementById('quizArea').innerHTML='';updateProgress()}
+function showSubject(s){let lv=document.getElementById('level').value,ls=data[lv]&&data[lv][s];if(!ls||!ls.length)return;subjectNow=s;if(s==='Nigerian Languages'){document.getElementById('lessonArea').innerHTML=`<h2>Nigerian Languages</h2><p>Choose the language you want to learn. More Nigerian languages will be added as materials are prepared.</p><label for="languageChoice"><b>Select language</b></label><select id="languageChoice" onchange="showNigerianLanguage(this.value)"><option value="Hausa">Hausa</option><option value="Yoruba">Yoruba</option><option value="Igbo">Igbo</option><option disabled>Fulfulde · Coming soon</option><option disabled>Tiv · Coming soon</option><option disabled>Kanuri · Coming soon</option><option disabled>Nupe · Coming soon</option><option disabled>Ibibio · Coming soon</option><option disabled>Edo · Coming soon</option></select><div id="languageLessons"></div>`;showNigerianLanguage('Hausa');return;}renderLessonList(s)}
+function showNigerianLanguage(lang){let lv=document.getElementById('level').value,s='Nigerian Languages';subjectNow=s;let lessons={Hausa:[['Greetings','In Hausa, “Sannu” is a common greeting. “Ina kwana?” is a morning greeting.','Which word is a Hausa greeting?',['Sannu','Merci','Goodbye'],0],['Respectful greetings','People use respectful words when greeting elders and visitors.','What should you do when greeting an elder?',['Greet politely','Shout','Turn away'],0],['Everyday words','Practise simple words for people, places and familiar objects.','Why do we learn new words?',['To communicate','To confuse people','To stop listening'],0]],Yoruba:[['Greetings','In Yoruba, “Ẹ káàárọ̀” is a respectful way to say good morning.','Which is a Yoruba morning greeting?',['Ẹ káàárọ̀','Sannu','Merci'],0],['Respectful greetings','Yoruba greetings can show respect for elders and visitors.','How should you greet an elder?',['Politely','Rudely','By shouting'],0],['Everyday words','Learn the names of familiar people, places and objects in Yoruba.','Learning vocabulary helps us:',['Communicate','Forget words','Avoid speaking'],0]],Igbo:[['Greetings','In Igbo, “Ndewo” is a common greeting.','Which is a common Igbo greeting?',['Ndewo','Sannu','Merci'],0],['Respectful greetings','Polite greetings help us show respect to elders and visitors.','What is a respectful action?',['Greeting politely','Insulting people','Interrupting'],0],['Everyday words','Learn the names of familiar people, places and objects in Igbo.','Learning vocabulary helps us:',['Communicate','Stop learning','Avoid listening'],0]]};data[lv][s]=lessons[lang];renderLessonList(s,'languageLessons')}
+function renderLessonList(s,target='lessonArea'){let lv=document.getElementById('level').value,ls=data[lv]&&data[lv][s];if(!ls||!ls.length)return;let html=ls.map((l,i)=>{let done=state.done[key(lv,s+(s==='Nigerian Languages'?' '+(document.getElementById('languageChoice')?.value||''):''),i)];return `<div class="lesson"><div class="muted">LESSON ${i+1} ${done?' · ✓ COMPLETED':''}</div><h3>${l[0]}</h3><p>${l[1]}</p><div class="q"><b>Check your understanding:</b><p>${l[2]}</p>${l[3].map((o,j)=>`<label><input type="radio" name="one${i}" value="${j}" style="width:auto"> ${o}</label>`).join('')}<button class="gold" onclick="checkOne(${i})">Check answer</button><span id="fb${i}" class="feedback"></span></div><button class="soft" onclick="completeLesson('${s}',${i})">${done?'Completed ✓':'Mark lesson complete'}</button></div>`}).join('');document.getElementById(target).innerHTML=html}
+function checkOne(i){let lv=document.getElementById('level').value,l=data[lv][subjectNow][i],c=document.querySelector(`input[name="one${i}"]:checked`),f=document.getElementById('fb'+i);f.className='feedback '+(c&&+c.value===l[4]?'good':'bad');f.textContent=c?(+c.value===l[4]?'✓ Correct!':'Not quite. Read the lesson and try again.'):'Select an answer first.'}
+function completeLesson(s,i){let lv=document.getElementById('level').value,lang=document.getElementById('languageChoice')?.value||'';state.done[key(lv,s+(s==='Nigerian Languages'?' '+lang:''),i)]=true;save();if(s==='Nigerian Languages')showNigerianLanguage(lang);else showSubject(s);updateProgress()}
+function updateProgress(){let lv=document.getElementById('level').value,total=0,done=0,html='';Object.entries(data[lv]).forEach(([s,ls])=>{let d=ls.filter((l,i)=>state.done[key(lv,s,i)]).length;total+=ls.length;done+=d;let pc=Math.round(d/ls.length*100);html+=`<p><b>${s}</b> · ${d}/${ls.length} lessons</p><div class="bar"><div class="fill" style="width:${pc}%"></div></div>`});document.getElementById('doneCount').textContent=done;document.getElementById('quizCount').textContent=state.history.length;document.getElementById('bestScore').textContent=state.history.length?Math.max(...state.history.map(x=>x.pct))+'%':'—';document.getElementById('overallPct').textContent=Math.round(done/total*100)+'%';document.getElementById('progressBars').innerHTML=html}
+function startQuiz(){let lv=document.getElementById('level').value;quiz=[];Object.entries(data[lv]).forEach(([s,ls])=>ls.forEach(l=>quiz.push({s,q:l[2],opts:l[3],a:l[4]})));document.getElementById('quizArea').innerHTML=quiz.map((q,i)=>`<div class="q"><b>${i+1}. ${q.s}: ${q.q}</b>${q.opts.map((o,j)=>`<label><input type="radio" style="width:auto" name="mix${i}" value="${j}"> ${o}</label>`).join('')}</div>`).join('')+'<button class="gold" onclick="markQuiz()">Submit quiz</button><div id="quizResult"></div>'}
+function markQuiz(){let score=0,review='';quiz.forEach((q,i)=>{let c=document.querySelector(`input[name="mix${i}"]:checked`),correct=!!c&&+c.value===q.a;if(correct)score++;review+=`<p class="${correct?'good':'bad'}">${i+1}. ${correct?'Correct':'Review'}: ${q.q}<br><b>Answer: ${q.opts[q.a]}</b></p>`});let pct=Math.round(score/quiz.length*100);state.history.push({level:document.getElementById('level').value,pct,date:new Date().toLocaleDateString()});save();document.getElementById('quizResult').innerHTML=`<h3>Score: ${score}/${quiz.length} (${pct}%)</h3><p>${pct>=70?'Good work! Keep practising.':'Keep learning and try again.'}</p><h3>Answer review</h3>${review}`;updateProgress()}
+const examBank={
+"WAEC":[
+{subject:"Mathematics",topic:"Linear equations",q:"Solve: 3x + 5 = 20.",opts:["x = 3","x = 5","x = 8","x = 15"],a:1,why:"Subtract 5 from both sides: 3x = 15. Divide by 3, so x = 5."},
+{subject:"Mathematics",topic:"Percentages",q:"Find 15% of 200.",opts:["15","20","30","45"],a:2,why:"15% = 15/100. Therefore (15/100) × 200 = 30."},
+{subject:"Mathematics",topic:"Fractions",q:"Evaluate 1/2 + 1/4.",opts:["2/6","3/4","1/6","1"],a:1,why:"Use denominator 4: 1/2 = 2/4. Then 2/4 + 1/4 = 3/4."},
+{subject:"Mathematics",topic:"Ratio",q:"Divide ₦600 in the ratio 2:3. What is the smaller share?",opts:["₦120","₦240","₦300","₦360"],a:1,why:"Total parts = 2 + 3 = 5. One part = 600 ÷ 5 = 120. Smaller share = 2 × 120 = ₦240."},
+{subject:"Mathematics",topic:"Indices",q:"Evaluate 2³ × 2².",opts:["16","32","64","8"],a:1,why:"For the same base, add the powers: 2³ × 2² = 2⁵ = 32."},
+{subject:"Mathematics",topic:"Mean",q:"Find the mean of 4, 6, 8 and 10.",opts:["6","7","8","9"],a:1,why:"Add the values: 4 + 6 + 8 + 10 = 28. Divide by 4 values: mean = 7."},
+{subject:"Mathematics",topic:"Geometry",q:"The angles in a triangle add up to:",opts:["90°","180°","270°","360°"],a:1,why:"The sum of the interior angles of every triangle is 180°."},
+{subject:"Mathematics",topic:"Probability",q:"A fair coin is tossed once. What is the probability of getting a head?",opts:["1/4","1/3","1/2","1"],a:2,why:"There are two equally likely outcomes, head and tail. One favourable outcome out of two gives 1/2."},
+{subject:"Mathematics",topic:"Perimeter",q:"A rectangle is 8 cm long and 3 cm wide. Find its perimeter.",opts:["11 cm","22 cm","24 cm","48 cm"],a:1,why:"Perimeter = 2(length + width) = 2(8 + 3) = 22 cm."},
+{subject:"Mathematics",topic:"Simple interest",q:"Find the simple interest on ₦5,000 at 10% per annum for 2 years.",opts:["₦500","₦1,000","₦1,500","₦2,000"],a:1,why:"Simple interest = PRT/100 = 5000 × 10 × 2 ÷ 100 = ₦1,000."}
+],
+"NECO":[
+{subject:"Mathematics",topic:"Substitution",q:"If y = 4, find 2y + 3.",opts:["8","11","14","7"],a:1,why:"Substitute y = 4: 2(4) + 3 = 8 + 3 = 11."},
+{subject:"Mathematics",topic:"Fractions",q:"Evaluate 3/5 − 1/5.",opts:["2/5","4/5","2/10","3/10"],a:0,why:"The denominators are equal, so subtract the numerators: (3 − 1)/5 = 2/5."},
+{subject:"Mathematics",topic:"Percentages",q:"A shirt costs ₦4,000. It is reduced by 25%. What is the new price?",opts:["₦1,000","₦2,500","₦3,000","₦3,500"],a:2,why:"25% of ₦4,000 is ₦1,000. New price = ₦4,000 − ₦1,000 = ₦3,000."},
+{subject:"Mathematics",topic:"Algebra",q:"Simplify: 5a + 2a − 3a.",opts:["4a","10a","6a","a"],a:0,why:"Combine like terms: (5 + 2 − 3)a = 4a."},
+{subject:"Mathematics",topic:"Area",q:"Find the area of a rectangle 9 cm long and 4 cm wide.",opts:["13 cm²","26 cm²","36 cm²","40 cm²"],a:2,why:"Area of a rectangle = length × width = 9 × 4 = 36 cm²."},
+{subject:"Mathematics",topic:"Averages",q:"The scores are 5, 7, 7, 9 and 12. Find the median.",opts:["7","8","9","12"],a:0,why:"The values are already in order. The middle (third) value is 7."},
+{subject:"Mathematics",topic:"Ratio",q:"Simplify the ratio 12:18.",opts:["2:3","3:2","4:5","6:9"],a:0,why:"Divide both terms by their highest common factor, 6: 12 ÷ 6 : 18 ÷ 6 = 2:3."},
+{subject:"Mathematics",topic:"Indices",q:"Evaluate 5² − 3².",opts:["4","8","16","34"],a:2,why:"5² = 25 and 3² = 9. Therefore 25 − 9 = 16."},
+{subject:"Mathematics",topic:"Angles",q:"An angle on a straight line is 125°. Find the adjacent angle.",opts:["45°","55°","65°","125°"],a:1,why:"Angles on a straight line add up to 180°. The adjacent angle is 180° − 125° = 55°."},
+{subject:"Mathematics",topic:"Speed",q:"A car travels 150 km in 3 hours. Find its average speed.",opts:["30 km/h","45 km/h","50 km/h","60 km/h"],a:2,why:"Average speed = distance ÷ time = 150 ÷ 3 = 50 km/h."}
+]};
+let examQuiz=[];
+function startExamPractice(){let type=document.getElementById('examType').value;examQuiz=examBank[type];document.getElementById('examArea').innerHTML='<p><b>'+type+' Mathematics practice · '+examQuiz.length+' original questions</b></p>'+examQuiz.map((q,i)=>`<div class="q"><p class="muted">${q.topic}</p><b>${i+1}. ${q.q}</b>${q.opts.map((o,j)=>`<label><input type="radio" style="width:auto" name="exam${i}" value="${j}"> ${o}</label>`).join('')}</div>`).join('')+'<button class="gold" onclick="markExamPractice()">Submit practice</button><div id="examResult"></div>'}
+function markExamPractice(){let score=0,review='';examQuiz.forEach((q,i)=>{let c=document.querySelector(`input[name="exam${i}"]:checked`),ok=!!c&&+c.value===q.a;if(ok)score++;review+=`<div class="q"><p class="${ok?'good':'bad'}"><b>${i+1}. ${ok?'Correct':'Not correct'}</b> · ${q.topic}</p><p>${q.q}</p><p><b>Correct answer: ${q.opts[q.a]}</b></p><p><b>Explanation:</b> ${q.why}</p></div>`});let pct=Math.round(score/examQuiz.length*100);document.getElementById('examResult').innerHTML=`<h3>Practice score: ${score}/${examQuiz.length} (${pct}%)</h3><p>${pct>=70?'Good work. Review the explanations to strengthen your understanding.':'Keep practising. Read each explanation, then try again.'}</p><h3>Answer explanations</h3>${review}`}
+function makeCertificate(){let lv=document.getElementById('level').value,total=0,done=0;Object.entries(data[lv]).forEach(([s,ls])=>ls.forEach((l,i)=>{total++;if(state.done[key(lv,s,i)])done++}));if(!state.name){document.getElementById('certMsg').textContent='Save a student name first.';return}if(done!==total){document.getElementById('certMsg').textContent=`Not unlocked yet: ${done} of ${total} lessons completed in ${labels[lv]}.`;return}document.getElementById('certName').textContent=state.name;document.getElementById('certLevel').textContent=labels[lv];document.getElementById('certDate').textContent='Completed on '+new Date().toLocaleDateString();document.getElementById('certificateArea').classList.remove('hidden');document.getElementById('certMsg').textContent='Certificate unlocked! You can print it or save it as PDF.'}
+// V8 Home Economics expansion: JSS starter lessons and quizzes.
+data.jss["Home Economics"] = [
+  ["Food hygiene and kitchen safety", "Wash hands before handling food, keep work surfaces clean, separate raw and cooked foods, and use kitchen equipment carefully. Ask an adult or teacher for help with hot surfaces and sharp tools.", "Which practice helps prevent food contamination?", ["Washing hands before food preparation", "Using an unwashed chopping board", "Leaving cooked food uncovered near dirt"], 0],
+  ["Balanced meals and nutrients", "A balanced meal includes a variety of foods that provide energy, support growth and help the body function. Common food groups include carbohydrates, proteins, fruits and vegetables, and fats and oils.", "Which food group is especially important for growth and tissue repair?", ["Proteins", "Only sweets", "Soft drinks"], 0],
+  ["Clothing care and simple stitches", "Clothes last longer when they are washed, dried and stored properly. Simple hand stitches can be used for basic repairs, while needles and scissors must be handled safely.", "What is a useful way to repair a small tear in clothing?", ["Sew it with a suitable stitch", "Pull the tear wider", "Cut away the whole garment"], 0]
+];
+
+
+// V8 subject alignment update: JSS Business Studies and specialised SS subjects.
+data.jss["Business Studies"] = [
+  ["Meaning and types of business", "A business provides goods or services to meet people's needs and wants. Businesses may be small or large, and may operate in production, trade or services.", "Which activity is an example of a service business?", ["A hairdressing salon", "A rainfall", "A mountain"], 0],
+  ["Office communication and documents", "Businesses use clear communication to share information. Letters, memos, emails, receipts and invoices are examples of business documents.", "Which document shows that payment has been received?", ["Receipt", "Invitation card", "Timetable"], 0],
+  ["Buying, selling and entrepreneurship", "Buying involves paying for goods or services. Selling involves supplying them. Entrepreneurs identify needs, plan carefully and take responsible business risks.", "Who starts and organises a business idea?", ["Entrepreneur", "Customer only", "Spectator"], 0]
+];
+data.ss["Home Management"] = [
+  ["Managing family resources", "Home management involves planning and using resources such as time, money, energy and skills to meet household needs. Good decisions consider priorities and available resources.", "Which is a household resource that needs planning?", ["Time", "Thunder", "Moonlight"], 0],
+  ["Family needs, budgeting and consumer choices", "A household budget estimates income and planned spending. Comparing quality, price, safety and need helps consumers make informed choices.", "What does a household budget help a family do?", ["Plan income and spending", "Spend without limits", "Ignore essential needs"], 0],
+  ["Housing, sanitation and home safety", "A safe home has clean surroundings, adequate ventilation, safe water and careful storage of chemicals and medicines. Hazards should be reported and corrected.", "Which action improves home safety?", ["Store chemicals away from children", "Leave wet floors unmarked", "Mix unknown cleaning products"], 0]
+];
+data.ss["Foods and Nutrition"] = [
+  ["Nutrients and their functions", "Carbohydrates provide energy, proteins support growth and repair, fats provide concentrated energy, while vitamins, minerals, water and fibre support health and body functions.", "Which nutrient is important for growth and tissue repair?", ["Protein", "Only sugar", "Food colouring"], 0],
+  ["Meal planning and food groups", "Meal planning considers age, activity, available foods, cost, culture and dietary needs. A varied diet includes suitable portions from different food groups.", "What is one benefit of planning meals?", ["It helps provide variety and manage cost", "It guarantees every meal is identical", "It removes the need for safe food handling"], 0],
+  ["Food hygiene, preservation and safety", "Food safety includes clean hands and equipment, safe water, proper cooking and storage. Preservation methods such as drying, chilling and canning slow food spoilage when done correctly.", "Which practice helps keep food safe?", ["Store perishable food at a safe temperature", "Leave cooked food uncovered for long periods", "Use dirty water for cooking"], 0]
+];
+data.ss["Marketing"] = [
+  ["Meaning and functions of marketing", "Marketing identifies customer needs and plans how goods or services are developed, priced, promoted and made available. It includes research, distribution and customer care.", "What is a central purpose of marketing?", ["Understanding and meeting customer needs", "Hiding product information", "Stopping communication with buyers"], 0],
+  ["Market research and customers", "Market research gathers information about customers, competitors and demand. Surveys, interviews and observation can help a business make informed decisions.", "Why does a business conduct market research?", ["To understand customers and demand", "To avoid learning about buyers", "To guarantee there are no competitors"], 0],
+  ["Product, price, place and promotion", "The marketing mix is often described through product, price, place and promotion. Businesses adjust these elements to serve their target customers responsibly.", "Which is one element of the marketing mix?", ["Promotion", "Weather", "Longitude"], 0]
+];
+
+
+// V8 batch 2: Primary 4–6, JSS agriculture, and SS arts/commercial/science extensions.
+data.p46["Agricultural Science"] = [
+ ["Farm planning and crop production", "Farmers choose crops based on climate, soil, season, available resources and market needs. Crop production includes land preparation, planting, care, harvesting and storage.", "Which activity usually comes before planting?", ["Land preparation", "Harvesting", "Marketing finished produce"], 0],
+ ["Soil types and soil care", "Sandy, clayey and loamy soils differ in texture, drainage and water-holding capacity. Adding suitable organic matter and preventing erosion can improve soil condition.", "Which soil is often suitable for many garden crops because it balances drainage and water retention?", ["Loamy soil", "Pure gravel", "Solid rock"], 0],
+ ["Farm animals and animal care", "Livestock include poultry, goats, sheep, cattle and fish. Animals need suitable feed, clean water, shelter and responsible health care.", "What should farm animals always have access to?", ["Clean water", "Plastic waste", "Dirty stagnant water"], 0]
+];
+data.jss["Agricultural Science"] = [
+ ["Branches and importance of agriculture", "Agriculture includes crop production, livestock, fisheries, forestry and agricultural engineering. It provides food, raw materials, jobs and income.", "Which is a branch of agriculture?", ["Fisheries", "Astronomy", "Calligraphy"], 0],
+ ["Soil formation and fertility", "Soil forms over time through the weathering of rocks and the addition of organic matter. Soil fertility depends on nutrients, structure, water and living organisms.", "What is one way to help maintain soil fertility?", ["Add suitable compost or manure", "Remove all organic matter", "Cover the soil with plastic permanently"], 0],
+ ["Crop propagation and farm operations", "Crops may be propagated by seeds or vegetative methods such as stem cuttings. Farm operations include planting, thinning, weeding, watering and harvesting.", "Which is a vegetative propagation method?", ["Stem cutting", "Seed dispersal only", "Pollination only"], 0]
+];
+data.ss["Agricultural Science"] = [
+ ["Agricultural ecology and farm systems", "Agricultural ecology examines relationships among crops, livestock, soil, water, climate and organisms. Sustainable systems aim to conserve resources while producing food.", "What is one goal of sustainable agriculture?", ["Conserving soil and water resources", "Wasting irrigation water", "Removing all biodiversity"], 0],
+ ["Farm management and records", "Farm management involves planning, organising and monitoring farm resources. Records of inputs, labour, yields, sales and expenses support decisions and accountability.", "Why should a farmer keep production records?", ["To monitor costs and output", "To make planning impossible", "To avoid knowing sales"], 0],
+ ["Animal production and crop improvement", "Animal production considers breeding, nutrition, housing and disease control. Crop improvement may use selection and breeding to develop useful traits such as yield or resistance.", "Which factor is important in livestock production?", ["Balanced feeding", "No clean water", "Overcrowded unsafe housing"], 0]
+];
+data.ss["Economics"] = [
+ ["Scarcity, choice and opportunity cost", "Resources are limited while human wants are many. Scarcity requires choices, and opportunity cost is the next best alternative given up when a choice is made.", "What is opportunity cost?", ["The next best alternative forgone", "The total number of people in a country", "A type of tax receipt"], 0],
+ ["Demand and supply", "Demand describes quantities consumers are willing and able to buy at different prices. Supply describes quantities producers are willing and able to offer for sale.", "What does the law of demand generally state, other things equal?", ["Quantity demanded falls as price rises", "Quantity demanded always rises with price", "Price never affects demand"], 0],
+ ["Production and factors of production", "Production creates goods and services. The main factors of production are land, labour, capital and entrepreneurship, which receive different forms of reward.", "Which is a factor of production?", ["Labour", "A finished shopping list", "A weather forecast"], 0]
+];
+data.ss["Accounting"] = [
+ ["Purpose of accounting", "Accounting identifies, records, classifies, summarises and communicates financial information to help users make decisions.", "What is a main purpose of accounting?", ["Providing useful financial information", "Recording only sports results", "Predicting the weather"], 0],
+ ["Source documents and transactions", "Invoices, receipts, credit notes and payment vouchers provide evidence of business transactions. Accurate records help track what has been bought, sold or paid.", "Which document is commonly issued as proof of payment?", ["Receipt", "Poster", "Class timetable"], 0],
+ ["Assets, liabilities and capital", "Assets are resources controlled by a business, liabilities are amounts it owes, and capital is the owner's interest. The accounting equation is Assets = Capital + Liabilities.", "Which is usually a business asset?", ["Cash at bank", "A loan payable", "An unpaid supplier bill"], 0]
+];
+data.ss["Commerce"] = [
+ ["Meaning and scope of commerce", "Commerce includes trade and aids to trade such as transport, warehousing, banking, insurance, advertising and communication.", "Which is an aid to trade?", ["Warehousing", "Photosynthesis", "Rock formation"], 0],
+ ["Home trade and foreign trade", "Home trade takes place within a country. Foreign trade involves buying from or selling to other countries and includes imports, exports and entrepôt trade.", "Goods brought into a country from abroad are called:", ["Imports", "Exports", "Domestic sales"], 0],
+ ["Business ownership and trade documents", "Businesses may operate as sole proprietorships, partnerships or companies. Trade documents such as quotations, orders, invoices and receipts support transactions.", "Which form of business is owned by one person?", ["Sole proprietorship", "Co-operative society only", "Public corporation"], 0]
+];
+data.ss["Government"] = [
+ ["Meaning and functions of government", "Government is the institution or system through which a state makes and implements public decisions. Its functions include maintaining order, providing services and protecting rights.", "Which is a function of government?", ["Providing public services", "Making all citizens identical", "Stopping all community activity"], 0],
+ ["Arms and levels of government", "In Nigeria, government operates through legislative, executive and judicial arms, with responsibilities shared across federal, state and local levels.", "Which arm interprets the law?", ["Judiciary", "Executive", "Legislature"], 0],
+ ["Constitution and rule of law", "A constitution sets out the basic rules and institutions of a state. Rule of law means public authority and individuals are subject to the law.", "What does rule of law mean?", ["Everyone is subject to the law", "Only ordinary citizens obey laws", "Rules apply only when convenient"], 0]
+];
+data.ss["Literature in English"] = [
+ ["Genres of literature", "The major literary genres include prose, poetry and drama. Each uses language and structure in different ways to explore people, ideas and experiences.", "Which is a major literary genre?", ["Poetry", "Bookkeeping", "Cartography"], 0],
+ ["Elements of prose fiction", "Prose fiction may include plot, setting, character, theme and point of view. These elements work together to shape a story and its meaning.", "What is the setting of a story?", ["The time and place of events", "The list of page numbers", "The price of the book"], 0],
+ ["Poetic devices", "Poets use devices such as imagery, metaphor, simile, personification, rhythm and sound patterns to create effects and communicate meaning.", "Which device makes a direct comparison using 'like' or 'as'?", ["Simile", "Irony", "Alliteration"], 0]
+];
+data.ss["Geography"] = [
+ ["Earth and map skills", "Geography studies places, environments and relationships between people and their surroundings. Maps use symbols, scale, direction and grid references to communicate location.", "What does a map scale show?", ["The relationship between map distance and ground distance", "The age of the paper", "The colour of the map cover"], 0],
+ ["Weather and climate", "Weather describes short-term atmospheric conditions, while climate describes patterns observed over a long period. Temperature, rainfall, wind and humidity are common elements.", "Which describes long-term patterns of atmospheric conditions?", ["Climate", "A single weather event", "A compass bearing"], 0],
+ ["Population and settlement", "Population geography examines the distribution and characteristics of people. Settlements may be rural or urban and are influenced by jobs, services, transport and physical conditions.", "Which is commonly associated with an urban settlement?", ["Higher concentration of buildings and services", "No roads or services anywhere", "Only temporary farming camps"], 0]
+];
+data.ss["Further Mathematics"] = [
+ ["Functions and graphs", "A function assigns each allowed input exactly one output. Functions can be represented by equations, tables and graphs, and their properties help describe relationships.", "For f(x) = 2x + 3, what is f(2)?", ["7", "5", "10"], 0],
+ ["Quadratic equations", "A quadratic equation has a highest power of two. It can be solved by factorisation, completing the square or the quadratic formula when applicable.", "Which is a quadratic equation?", ["x² - 5x + 6 = 0", "2x + 3 = 0", "x³ + 1 = 0"], 0],
+ ["Trigonometric ratios", "In a right-angled triangle, sine, cosine and tangent relate an acute angle to side lengths. They are useful for solving problems involving heights and distances.", "In a right-angled triangle, sin θ equals:", ["Opposite / Hypotenuse", "Adjacent / Hypotenuse", "Opposite / Adjacent"], 0]
+];
+data.ss["Visual Arts"] = [
+ ["Art elements and composition", "Line, shape, form, colour, texture and space are elements artists use to build compositions. Principles such as balance and contrast help organise visual information.", "Which is an element of art?", ["Texture", "Inflation", "Velocity"], 0],
+ ["Nigerian visual art traditions", "Nigerian visual art includes diverse sculpture, pottery, textiles, metalwork, painting and contemporary media. Artworks can communicate beliefs, history and community identity.", "Which is an example of visual art?", ["Sculpture", "A rainfall measurement", "A bank statement"], 0],
+ ["Art materials and techniques", "Artists select materials and techniques according to purpose, safety and desired effect. Drawing, painting, printmaking and modelling use different tools and processes.", "Which material is commonly used for modelling?", ["Clay", "Petrol", "Bleach"], 0]
+];
+data.ss["Music"] = [
+ ["Elements of music", "Music is organised sound and may include rhythm, pitch, melody, harmony, dynamics and form. These elements shape how a musical work is heard.", "What does rhythm organise?", ["Patterns of sound and silence in time", "The height of a building", "The price of an instrument"], 0],
+ ["Musical notation and instruments", "Notation records musical ideas using symbols. Instruments produce sound in different ways and may be grouped as strings, winds, percussion and electronic instruments.", "Which instrument is a percussion instrument?", ["Drum", "Flute", "Violin"], 0],
+ ["Performance and Nigerian musical traditions", "Musical performance involves preparation, listening, expression and cooperation. Nigerian musical traditions are diverse and include many instruments, languages, rhythms and performance contexts.", "What supports a successful group performance?", ["Listening and keeping time together", "Ignoring other performers", "Changing tempo randomly throughout"], 0]
+];
+
+
+// V8 Group Update 3: remaining Primary and selected JSS foundation subjects.
+const group3Lessons = {
+ p13: {
+  "History": [
+   ["Learning about the past", "History is the study of people and events in the past. We learn about the past through stories, objects, photographs and records.", "What does history help us study?", ["People and events in the past", "Only future inventions", "Today's temperature only"], 0],
+   ["Family and community history", "Family and community stories can explain how people lived, worked and celebrated. We should listen respectfully and compare information from different sources.", "Where can we learn about family history?", ["Stories from older relatives", "Only advertisements", "Guessing without evidence"], 0],
+   ["Important places in our community", "Historic buildings, markets, monuments and other places can tell us about community life. People can help preserve these places for future generations.", "Why should historic places be protected?", ["They help us understand the past", "They have no value", "They should always be damaged"], 0]
+  ],
+  "Nigerian Languages": [
+   ["Languages in Nigeria", "Nigeria has many languages, including Hausa, Yoruba, Igbo and many others. Languages help people communicate and pass knowledge between generations.", "Which statement is correct?", ["Nigeria has many languages", "Everyone in Nigeria speaks only one language", "Languages are not useful"], 0],
+   ["Greetings and polite words", "Greetings show respect and help people begin conversations. The correct greeting depends on the language, time and community.", "Why are greetings important?", ["They show respect", "They stop communication", "They replace all learning"], 0],
+   ["Stories, songs and proverbs", "Traditional stories, songs and proverbs can teach values and preserve language. We should listen carefully and understand their meaning.", "What can a proverb teach?", ["A lesson or wise idea", "Only a person's shoe size", "Nothing at all"], 0]
+  ],
+  "Digital Technologies": [
+   ["Digital devices around us", "Digital devices include phones, tablets and computers. They can help people learn, communicate and create information.", "Which is a digital device?", ["A tablet", "A wooden spoon", "A stone"], 0],
+   ["Using devices safely", "Keep devices dry, handle them carefully and ask a trusted adult before opening unfamiliar links or sharing personal details.", "What should you do with an unknown link?", ["Ask a trusted adult before opening it", "Share your password", "Open every link immediately"], 0],
+   ["Information and instructions", "A computer follows instructions to process information. Clear, ordered instructions help a task happen correctly.", "What helps a computer complete a task?", ["Clear instructions", "Random guessing", "Damaged cables"], 0]
+  ],
+  "Pre-vocational Studies": [
+   ["Work and useful skills", "Pre-vocational learning introduces practical skills used in everyday life and different jobs. Examples include simple making, caring and growing activities.", "What is a practical skill?", ["Planting a seed", "Ignoring instructions", "Breaking useful tools"], 0],
+   ["Tools and safety", "Tools help people complete tasks. Choose the correct tool, use it carefully and follow adult guidance, especially with sharp or hot equipment.", "What should you do before using a tool?", ["Learn how to use it safely", "Wave it around", "Use it without checking"], 0],
+   ["Keeping a work area tidy", "A tidy work area helps prevent accidents and makes tools easier to find. Put materials away after finishing a task.", "What should happen after a task?", ["Put tools away safely", "Leave tools on the floor", "Block the doorway"], 0]
+  ]
+ },
+ p46: {
+  "History": [
+   ["Sources of historical information", "Historians use oral accounts, written records, photographs, objects and buildings. Comparing sources can help identify reliable information.", "Which is a historical source?", ["An old photograph", "A future prediction", "An invented rumour"], 0],
+   ["Early communities and occupations", "People in different Nigerian communities developed occupations such as farming, fishing, trading, craftwork and metalwork, shaped by their environment and skills.", "Which was a common traditional occupation?", ["Trading", "Sending spacecraft to Mars", "Operating a modern satellite network"], 0],
+   ["Preserving heritage", "Museums, archives and protected historic sites help preserve objects and records. Communities can pass knowledge to younger generations.", "What is one way to preserve heritage?", ["Protect historic objects and sites", "Destroy old records", "Ignore community stories"], 0]
+  ],
+  "Nigerian Languages": [
+   ["Language and identity", "Nigerian languages carry stories, knowledge, names and cultural expressions. Learning a language can support communication across generations.", "What can a language preserve?", ["Stories and cultural knowledge", "Only road signs", "Nothing about people"], 0],
+   ["Reading and understanding a passage", "To understand a passage, identify its main idea, important details and unfamiliar words. Use the surrounding sentences to work out meaning.", "What should a reader identify first?", ["The main idea", "The page colour only", "The printer brand"], 0],
+   ["Proverbs and oral literature", "Proverbs use brief expressions to communicate advice or experience. Oral literature also includes folktales, praise poetry and traditional songs.", "A proverb usually communicates:", ["A wise lesson", "A mathematical instrument", "A weather measurement"], 0]
+  ],
+  "Digital Technologies": [
+   ["Hardware and software", "Hardware is the physical part of a digital device. Software is the set of programs and instructions that tell the device what to do.", "Which is an example of hardware?", ["Keyboard", "Word processor program", "Web browser app"], 0],
+   ["Files and folders", "Files store information such as documents and pictures. Folders help organise files so they are easier to find.", "Why do we use folders?", ["To organise files", "To damage documents", "To increase screen brightness"], 0],
+   ["Responsible internet use", "Use trusted websites, protect passwords and treat other people respectfully online. Do not share private information with strangers.", "Which is a safe online habit?", ["Keeping passwords private", "Posting your password publicly", "Sharing a home address with strangers"], 0]
+  ],
+  "Pre-vocational Studies": [
+   ["Introduction to practical work", "Practical work involves planning, selecting materials, following steps and checking the finished result. It can develop useful everyday and work skills.", "What should come before practical work?", ["Planning the task", "Throwing away materials", "Ignoring safety"], 0],
+   ["Materials and their uses", "Materials have properties that make them suitable for different tasks. Wood, fabric, paper, metal and plastic are used in different ways.", "Which material is commonly used for clothing?", ["Fabric", "Concrete", "Glass"], 0],
+   ["Simple enterprise skills", "An enterprise identifies a need and offers a useful product or service. Planning, good quality, honesty and careful record keeping support success.", "What helps a small enterprise build trust?", ["Honesty and good quality", "False information", "Ignoring customers"], 0]
+  ]
+ },
+ jss: {
+  "Digital Technologies": [
+   ["Computer hardware and software", "Hardware includes physical components such as the processor, keyboard and monitor. Software includes operating systems and applications.", "Which item is software?", ["A spreadsheet application", "A mouse", "A monitor"], 0],
+   ["Data, information and storage", "Data are raw facts. Processing organises data into useful information. Digital files can be stored on local drives or approved cloud services.", "What is information?", ["Processed data with meaning", "A broken keyboard", "A computer casing"], 0],
+   ["Cyber safety and digital citizenship", "Use strong, unique passwords, check information before sharing and communicate respectfully. Report suspicious messages to a trusted adult or teacher.", "What should you do with a suspicious message?", ["Avoid responding and report it", "Send your password", "Forward it to everyone"], 0]
+  ],
+  "Nigerian Languages": [
+   ["Language skills and communication", "Listening, speaking, reading and writing are connected language skills. Clear communication depends on audience, purpose and context.", "Which is a receptive language skill?", ["Listening", "Sculpting", "Running"], 0],
+   ["Grammar and sentence meaning", "Grammar helps arrange words into meaningful sentences. Word order and punctuation can affect how a message is understood.", "What helps make a sentence clear?", ["Correct word order", "Random word order", "Removing all meaning"], 0],
+   ["Oral literature and cultural values", "Folktales, songs, riddles and proverbs are forms of oral literature. They can preserve history, entertain and teach community values.", "Which is a form of oral literature?", ["A folktale", "A calculator battery", "A traffic light"], 0]
+  ],
+  "Civic Education": [
+   ["Rights and responsibilities", "Rights protect people's freedoms and dignity. Responsibilities include obeying lawful rules, respecting others and contributing positively to the community.", "Which is a civic responsibility?", ["Respecting the rights of others", "Destroying public property", "Disobeying every rule"], 0],
+   ["National values", "Values such as honesty, fairness, cooperation, tolerance and respect can support peaceful communities and responsible citizenship.", "Which value supports peaceful living?", ["Tolerance", "Dishonesty", "Violence"], 0],
+   ["Community participation", "People can improve their communities by volunteering, keeping public places clean, sharing useful ideas and taking part in lawful community activities.", "Which action supports a community?", ["Joining a clean-up exercise", "Damaging a public tap", "Dumping rubbish in a drain"], 0]
+  ],
+  "French": [
+   ["Basic French greetings", "French greetings include bonjour (hello/good morning), bonsoir (good evening) and au revoir (goodbye). Use a greeting that fits the situation.", "What does bonjour mean?", ["Hello or good morning", "Goodbye", "Thank you"], 0],
+   ["Introducing yourself", "Je m'appelle means 'My name is'. You can use it to introduce yourself, followed by your name.", "Which phrase means 'My name is'?", ["Je m'appelle", "Au revoir", "Bonsoir"], 0],
+   ["Numbers in French", "French numbers from zero to five are zéro, un, deux, trois, quatre and cinq. Practise saying and recognising them.", "What is deux in English?", ["Two", "Three", "Five"], 0]
+  ],
+  "History": [
+   ["Why we study history", "History examines past events and changes in human societies. It helps people understand institutions, culture, continuity and change.", "History mainly studies:", ["The human past", "Only future events", "Weather forecasts"], 0],
+   ["Historical evidence", "Historical evidence includes documents, oral testimony, artefacts, photographs and archaeological remains. Researchers assess context and reliability.", "Which is an example of historical evidence?", ["An artefact", "An unsupported guess", "A fictional advert"], 0],
+   ["Early Nigerian societies", "Before colonial rule, many Nigerian societies had varied political, economic and cultural systems. Their histories should be studied in their own contexts.", "Why should societies be studied in context?", ["Their experiences and systems differed", "All societies were identical", "Context is never important"], 0]
+  ],
+  "Trade Subjects": [
+   ["Introduction to trade and vocational skills", "Trade subjects introduce practical skills and knowledge used in occupations and services. Examples may include electrical installation, plumbing, garment making and computer maintenance.", "Which is a trade skill?", ["Garment making", "Ignoring safety rules", "Spreading rumours"], 0],
+   ["Tools, materials and safety", "Workers select suitable tools and materials and follow safety procedures. Protective equipment and proper supervision reduce the risk of injury.", "What should guide tool selection?", ["The task and safety requirements", "The tool's colour only", "Random choice"], 0],
+   ["Work habits and entrepreneurship", "Good work habits include punctuality, accuracy, teamwork and honesty. Entrepreneurship involves identifying needs and providing useful goods or services.", "Which is a good work habit?", ["Punctuality", "Carelessness", "Dishonesty"], 0]
+  ]
+ }
+};
+for (const level of Object.keys(group3Lessons)) {
+ for (const subject of Object.keys(group3Lessons[level])) {
+  data[level][subject] = [...(data[level][subject] || []), ...group3Lessons[level][subject]];
+ }
+}
+
+
+const group4Lessons={
+ p13:{
+  "Islamic Religious Studies":[["Respect and kindness","Islam teaches kindness, honesty and respect for parents, teachers and neighbours.","Which action shows kindness?",["Helping someone","Bullying others","Taking what is not yours"],0],["Cleanliness","Cleanliness is important in daily life and worship. Keep your body, clothes and surroundings clean.","What should we keep clean?",["Our body and surroundings","Only our shoes","Nothing"],0],["Good character","Truthfulness and keeping promises are examples of good character.","Which is good character?",["Telling the truth","Cheating","Breaking promises"],0]],
+  "Christian Religious Studies":[["Love your neighbour","Christian teaching encourages people to love and care for others.","How can you show love to a neighbour?",["Help when they need support","Mock them","Refuse every kindness"],0],["Honesty","Honesty means telling the truth and not taking what belongs to others.","What does honesty mean?",["Telling the truth","Telling lies","Stealing"],0],["Forgiveness","Forgiveness means choosing not to keep anger against someone who has wronged you.","Which action shows forgiveness?",["Accepting an apology","Planning revenge","Spreading a quarrel"],0]],
+  "History":[["What is history?","History is the study of people and events from the past.","What does history study?",["Past events","Only tomorrow","Only imaginary stories"],0],["Sources of history","Stories, old objects, photographs and written records can help us learn about the past.","Which can be a source of history?",["An old photograph","A future plan","A guess without evidence"],0],["Family history","Family history includes information about relatives, traditions and important events in a family.","What can family history tell us?",["About our relatives and traditions","The weather next year","How to stop learning"],0]]
+ },
+ p46:{
+  "Islamic Religious Studies":[["Pillars of Islam","The five pillars are the declaration of faith, prayer, zakat, fasting in Ramadan and pilgrimage for those able.","How many pillars of Islam are there?",["Five","Three","Ten"],0],["Prayer and discipline","Regular prayer encourages discipline, remembrance and responsibility.","Which habit does regular prayer encourage?",["Discipline","Carelessness","Dishonesty"],0],["Zakat and helping others","Zakat is an obligatory form of giving to eligible people. It teaches care and social responsibility.","What does zakat encourage?",["Helping eligible people","Wasting resources","Avoiding kindness"],0]],
+  "Christian Religious Studies":[["The Bible","The Bible is the holy book used by Christians and contains the Old and New Testaments.","Which book is central to Christian teaching?",["The Bible","A dictionary","A timetable"],0],["The Ten Commandments","The Ten Commandments give moral instructions, including worshipping God and respecting others.","Which is a moral instruction?",["Do not steal","Take what you want","Always lie"],0],["Service to others","Christian service includes helping people, showing compassion and caring for those in need.","Which action is service to others?",["Helping a person in need","Mocking someone","Refusing to share"],0]],
+  "History":[["Early communities","People in early communities formed families and groups, farmed, traded and developed local customs.","What helped early communities survive?",["Farming and cooperation","Avoiding all work","Destroying resources"],0],["Historical sources","Oral traditions, archaeological objects and written documents are sources historians use.","Which is an archaeological source?",["An ancient tool","A rumour about tomorrow","A made-up story"],0],["Culture and heritage","Culture includes language, beliefs, food, arts and customs passed through generations.","What is cultural heritage?",["Traditions and practices passed down","Only new inventions","A school timetable"],0]]
+ },
+ jss:{
+  "Islamic Religious Studies":[["The Qur'an","The Qur'an is the holy book of Islam, revealed to Prophet Muhammad (peace be upon him).","Which is the holy book of Islam?",["The Qur'an","The Bible","The Constitution"],0],["Five daily prayers","Muslims observe five obligatory daily prayers at prescribed times.","How many obligatory daily prayers are there?",["Five","Two","Seven"],0],["Honesty and trust","Islam encourages truthfulness, fulfilling trusts and fair treatment of others.","Which action shows trustworthiness?",["Returning a borrowed item","Keeping what is not yours","Breaking an agreement"],0]],
+  "Christian Religious Studies":[["The life of Jesus","The Gospels describe the life and teachings of Jesus Christ.","Where are accounts of Jesus' life found?",["The Gospels","A geography atlas","A science manual"],0],["The Lord's Prayer","The Lord's Prayer is a well-known prayer taught by Jesus to his disciples.","Who taught the Lord's Prayer?",["Jesus","Moses","Paul"],0],["Love and service","Christian teaching encourages love, forgiveness and service to others.","Which action shows service?",["Helping a sick neighbour","Laughing at someone","Refusing to cooperate"],0]],
+  "History":[["Meaning and importance of history","History studies past events and helps people understand how societies change.","Why do we study history?",["To understand the past","To predict every event","To avoid evidence"],0],["Oral tradition","Oral tradition passes information from one generation to another through spoken accounts.","How is oral tradition passed on?",["Through spoken accounts","Only by computers","By guessing"],0],["Archaeology","Archaeologists study material remains such as tools, pottery and buildings to learn about the past.","What might an archaeologist study?",["Ancient pottery","A future timetable","A fictional rumour"],0]]
+ },
+ ss:{
+  "Islamic Religious Studies":[["Sources of Islamic teachings","The Qur'an and Sunnah are primary sources of Islamic teachings. The Sunnah records the teachings and practices of Prophet Muhammad (peace be upon him).","Which pair are primary sources of Islamic teachings?",["Qur'an and Sunnah","Novels and adverts","Maps and weather charts"],0],["Maqasid al-Shariah","Maqasid al-Shariah refers to the objectives of Islamic law, including protection of faith, life, intellect, family and property.","Which is among the objectives of Islamic law?",["Protection of life","Encouraging injustice","Destroying property"],0],["Islamic social responsibilities","Islam encourages justice, charity, fulfilling agreements and caring for the vulnerable.","Which action reflects social responsibility?",["Supporting people in need","Exploiting others","Breaking agreements"],0]],
+  "Christian Religious Studies":[["The Old and New Testaments","The Christian Bible is divided into the Old Testament and the New Testament.","What are the two main divisions of the Bible?",["Old and New Testaments","First and Second Atlas","Past and Future Books"],0],["The teachings of Jesus","The teachings of Jesus include love, forgiveness, humility and care for others.","Which value is taught by Jesus?",["Forgiveness","Greed","Cruelty"],0],["Christian leadership and service","Christian leadership emphasises service, integrity, humility and responsibility.","Which quality supports good leadership?",["Integrity","Dishonesty","Selfishness"],0]],
+  "History":[["Historical evidence","Historians evaluate oral, written and archaeological evidence to build explanations of the past.","Why do historians compare sources?",["To assess reliability","To avoid facts","To make evidence unnecessary"],0],["Pre-colonial Nigerian societies","Before colonial rule, Nigerian societies had varied political systems, economies and cultural institutions.","Which statement is accurate?",["Pre-colonial societies had different systems","All societies were identical","There was no trade"],0],["Colonial rule and independence","Colonial rule changed political and economic institutions. Nigerian independence was achieved in 1960.","In which year did Nigeria gain independence?",["1960","1914","1999"],0]],
+  "Computer Studies":[["Computer systems","A computer system includes hardware and software working together to process data.","Which is computer hardware?",["Keyboard","Web browser","Operating system"],0],["Input, processing and output","A computer receives input, processes data and produces output. Storage keeps data for later use.","Which device is commonly used for output?",["Monitor","Mouse","Scanner"],0],["Internet safety","Use strong unique passwords, protect personal information and avoid suspicious links.","What should you do with a suspicious link?",["Avoid opening it","Share your password","Enter personal details"],0]],
+  "Physical and Health Education":[["Fitness components","Health-related fitness includes strength, endurance, flexibility and body composition.","Which is a component of fitness?",["Flexibility","Carelessness","Laziness"],0],["Warm-up and cool-down","Warm-up prepares the body for activity. Cool-down helps the body return gradually to its resting state.","When should a warm-up be done?",["Before exercise","Only after sleeping","Never"],0],["Personal health and safety","Good health practices include hygiene, balanced nutrition, safe exercise and seeking qualified help when ill.","Which practice supports good health?",["Regular hygiene","Sharing dirty towels","Ignoring injuries"],0]]
+ }
+};
+for (const level of Object.keys(group4Lessons)) {
+ for (const subject of Object.keys(group4Lessons[level])) {
+  data[level][subject] = [...(data[level][subject] || []), ...group4Lessons[level][subject]];
+ }
+}
+
+
+// V8 Group 5: foundational literacy, numeracy, science and selected senior subjects.
+const group5Lessons={
+ p13:{
+  "Mathematics":[
+   ["Counting and place value","Numbers tell us how many. In a two-digit number, the first digit shows tens and the second shows ones.","In 24, how many tens are there?",["2","4","24"],0],
+   ["Addition","Addition means putting quantities together. The plus sign (+) shows addition.","What is 6 + 3?",["9","8","7"],0],
+   ["Subtraction","Subtraction means taking one quantity away from another. The minus sign (−) shows subtraction.","What is 9 − 4?",["5","6","4"],0]
+  ],
+  "English":[
+   ["Nouns","A noun is a naming word. It can name a person, place, animal or thing.","Which word is a noun?",["School","Run","Quickly"],0],
+   ["Verbs","A verb is an action or being word. Examples include read, jump, write and is.","Which word is a verb?",["Dance","Table","Blue"],0],
+   ["Simple sentences","A sentence is a group of words that expresses a complete thought. It begins with a capital letter and ends with a suitable punctuation mark.","Which is a complete sentence?",["The boy is reading.","Boy the reading","Reading boy the"],0]
+  ],
+  "Basic Science and Technology":[
+   ["Living and non-living things","Living things need basic resources and carry out life processes. Non-living things do not grow or reproduce by themselves.","Which is a living thing?",["Goat","Stone","Cup"],0],
+   ["The five senses","The eyes help us see, ears hear, nose smell, tongue taste and skin feel.","Which sense organ helps us hear?",["Ear","Eye","Nose"],0],
+   ["Uses of technology","People use simple technology such as tools, phones and bicycles to solve everyday problems.","Which item is a tool used in everyday life?",["Broom","Cloud","Rainbow"],0]
+  ]
+ },
+ p46:{
+  "Mathematics":[
+   ["Factors and multiples","A factor divides a number exactly. A multiple is found by multiplying a number by whole numbers.","Which number is a factor of 12?",["3","5","7"],0],
+   ["Fractions","A fraction represents part of a whole. The numerator is above the fraction line and the denominator is below it.","In 3/5, what is the denominator?",["5","3","8"],0],
+   ["Perimeter","Perimeter is the total distance around the outside of a shape. Add the lengths of all its sides.","What is the perimeter of a rectangle with sides 4 cm and 2 cm?",["12 cm","8 cm","6 cm"],0]
+  ],
+  "English":[
+   ["Parts of speech","Words have different jobs in sentences. Nouns name, verbs show actions and adjectives describe nouns.","Which word is an adjective in 'a tall tree'?",["Tall","Tree","A"],0],
+   ["Subject and predicate","The subject tells who or what a sentence is about. The predicate tells what the subject does or is.","In 'The pupils played football', what is the subject?",["The pupils","Played football","Football"],0],
+   ["Paragraph writing","A paragraph develops one main idea using related sentences. A topic sentence often introduces the idea.","What does a topic sentence usually introduce?",["The main idea","A random new topic","The page number"],0]
+  ],
+  "Basic Science and Technology":[
+   ["States of matter","Matter commonly exists as solid, liquid or gas. Solids keep their shape, liquids flow and gases spread to fill available space.","Which state of matter has a fixed shape?",["Solid","Liquid","Gas"],0],
+   ["Simple electric circuits","A simple circuit needs a source of electrical energy, connecting wires and a component such as a bulb. A complete path allows current to flow.","What happens when a circuit is open?",["The path is broken and the bulb will not light","The bulb always becomes brighter","The wires turn into water"],0],
+   ["The solar system","The solar system includes the Sun and objects that orbit it, including planets and their moons.","Which star is at the centre of our solar system?",["The Sun","Sirius","The Moon"],0]
+  ]
+ },
+ jss:{
+  "Intermediate Science":[
+   ["Cells and living organisms","The cell is the basic structural and functional unit of living organisms. Some organisms consist of one cell, while others have many cells.","What is the basic unit of life?",["Cell","Tissue","Organ system"],0],
+   ["Force and motion","A force is a push or pull that can change an object's motion or shape. Motion describes a change in position over time.","Which is an example of a force?",["A push","A colour","A smell"],0],
+   ["Mixtures and separation","A mixture contains two or more substances that are not chemically combined. Methods such as filtration and evaporation can separate some mixtures.","Which method can separate sand from water?",["Filtration","Freezing the sand","Magnetising the water"],0]
+  ]
+ },
+ ss:{
+  "Marketing":[
+   ["Meaning and functions of marketing","Marketing involves identifying customer needs and creating, communicating and delivering value. It includes research, promotion, distribution and customer service.","What is a central aim of marketing?",["Meeting customer needs","Ignoring customers","Hiding product information"],0],
+   ["Market segmentation","Market segmentation divides a broad market into groups with shared characteristics, such as needs, age ranges or location.","What is market segmentation?",["Dividing a market into groups","Selling without identifying customers","Setting every product at random"],0],
+   ["The marketing mix","The traditional marketing mix is often described as the four Ps: product, price, place and promotion.","Which is one of the four Ps?",["Promotion","Population","Pollution"],0]
+  ],
+  "Technical Drawing":[
+   ["Drawing instruments and care","Technical drawing uses instruments such as rulers, set squares, compasses and protractors. Keep them clean and handle sharp points carefully.","Which instrument is used to draw circles?",["Compass","Set square","T-square"],0],
+   ["Types of lines","Different line types communicate different information. Visible outlines are commonly drawn with continuous thick lines, while hidden details use dashed lines.","Which line commonly shows a visible object outline?",["Continuous thick line","Random zigzag","Freehand shading only"],0],
+   ["Orthographic projection","Orthographic projection represents an object using separate views, commonly front, top and side views, to show its shape and dimensions.","Which view shows an object from above?",["Top view","Front view","Side view"],0]
+  ]
+ }
+};
+for (const level of Object.keys(group5Lessons)) {
+ for (const subject of Object.keys(group5Lessons[level])) {
+  data[level][subject] = [...(data[level][subject] || []), ...group5Lessons[level][subject]];
+ }
+}
+
+
+// V8 Group Update 6: remaining starter lessons for JSS and SS.
+data.jss["French"] = [
+  ["Greetings in French", "Bonjour means good morning or hello. Bonsoir is used in the evening, and au revoir means goodbye.", "What does bonjour mean?", ["Hello or good morning", "Goodbye", "Thank you"], 0],
+  ["Introducing yourself", "Je m'appelle means my name is. It is a useful expression when introducing yourself in French.", "Which phrase means 'my name is'?", ["Je m'appelle", "Au revoir", "Merci"], 0],
+  ["Numbers in French", "Un is one, deux is two, trois is three and quatre is four. Practise saying numbers clearly.", "What is the French word for two?", ["Deux", "Un", "Quatre"], 0]
+];
+data.jss["Trade Subjects"] = [
+  ["Introduction to trade subjects", "Trade subjects develop practical knowledge and skills for work, enterprise and further technical learning.", "What is one purpose of trade subjects?", ["Develop practical skills", "Avoid learning useful skills", "Replace every school subject"], 0],
+  ["Safety in practical work", "Learners should follow instructions, use tools correctly, keep work areas tidy and wear suitable protective equipment when required.", "What should a learner do before using a tool?", ["Follow safety instructions", "Play with it", "Ignore the teacher"], 0],
+  ["Tools and materials", "Different trades use different tools and materials. Tools should be selected for the task and handled carefully.", "How should tools be handled?", ["Carefully and correctly", "Carelessly", "As toys"], 0]
+];
+data.ss["Computer Studies"] = [
+  ["Computer systems", "A computer system includes hardware and software. Hardware is the physical equipment, while software contains instructions that make the computer work.", "Which is an example of hardware?", ["Keyboard", "Word-processing instructions", "Operating system"], 0],
+  ["Data and information", "Data are raw facts. Information is data that has been processed and organised to make it meaningful.", "What is processed, meaningful data called?", ["Information", "Hardware", "A cable"], 0],
+  ["Computer networks and the internet", "A computer network connects devices so they can share data and resources. The internet is a worldwide network of networks.", "What is a computer network used for?", ["Connecting devices to share resources", "Making a screen brighter only", "Replacing electricity"], 0]
+];
+data.ss["Physical and Health Education"] = [
+  ["Physical fitness", "Physical fitness is the ability to carry out daily activities effectively. Regular activity can improve endurance, strength and flexibility.", "Which activity can improve physical fitness?", ["Regular brisk walking", "Sitting all day", "Avoiding all movement"], 0],
+  ["Personal hygiene and health", "Personal hygiene includes bathing, handwashing, oral care and wearing clean clothes. These habits help reduce the spread of germs.", "Which habit supports good hygiene?", ["Washing hands with soap", "Sharing dirty towels", "Ignoring body cleanliness"], 0],
+  ["Safety in sports", "Safe participation includes warming up, using suitable equipment, following rules and respecting other players.", "What should players do before strenuous exercise?", ["Warm up", "Ignore safety rules", "Use damaged equipment"], 0]
+];
+
+
+// V8 Group Update 7: remaining primary and junior starter lessons, plus catalogue-name alignment.
+data.p13["Basic Science and Technology"] = data.p13["Basic Science"] || [
+  ["Living and non-living things", "Living things grow, need nutrients and respond to their surroundings. Non-living things do not carry out life processes.", "Which is a living thing?", ["Goat", "Stone", "Chair"], 0],
+  ["Materials around us", "Objects are made from materials such as wood, metal, plastic, glass and fabric. Materials have different properties.", "Which material is commonly used to make a window?", ["Glass", "Cotton", "Paper"], 0],
+  ["Simple machines", "Simple machines make work easier. A lever, pulley and inclined plane are examples.", "Which is a simple machine?", ["Pulley", "Pillow", "Plate"], 0]
+];
+data.p46["Basic Science and Technology"] = data.p46["Basic Science"] || [
+  ["Forces and motion", "A force is a push or pull. Forces can change an object's speed, direction or shape.", "A push or pull is called what?", ["Force", "Sound", "Light"], 0],
+  ["Energy forms", "Energy is needed to make things happen. Common forms include heat, light, sound and electrical energy.", "Which is a form of energy?", ["Light", "Plastic", "Sand"], 0],
+  ["Technology in daily life", "Technology includes tools and processes people use to solve problems and meet needs.", "Which is an example of technology?", ["A bicycle", "A cloud", "A river"], 0]
+];
+data.p13["Physical and Health Education"] = [
+  ["Movement and exercise", "Running, jumping and dancing are physical activities that help the body move and stay active.", "Which is a physical activity?", ["Running", "Sleeping all day", "Watching television"], 0],
+  ["Personal cleanliness", "Bathing, brushing teeth and washing hands help keep the body clean and reduce the spread of germs.", "Which habit helps keep teeth clean?", ["Brushing teeth", "Eating sweets all day", "Never rinsing the mouth"], 0],
+  ["Playing safely", "Children should play in safe spaces, follow instructions and avoid pushing or dangerous objects.", "What is a safe way to play?", ["Take turns and follow rules", "Push other children", "Play near moving vehicles"], 0]
+];
+data.p46["Physical and Health Education"] = [
+  ["Components of fitness", "Fitness includes strength, endurance, flexibility and coordination. Different activities develop different components.", "Which activity can improve endurance?", ["Jogging", "Sitting still", "Sleeping"], 0],
+  ["Healthy food and water", "A balanced diet includes different food groups. Drinking clean water supports normal body functions.", "Which drink is best for hydration?", ["Clean water", "Paint", "Kerosene"], 0],
+  ["First aid and safety", "First aid is the immediate help given to someone who is injured before professional care is available. Tell a responsible adult about injuries.", "What should you do when someone is injured at school?", ["Inform a teacher or responsible adult", "Hide the injury", "Make the person run"], 0]
+];
+data.p46["Cultural and Creative Arts (CCA)"] = [
+  ["Elements of art", "Line, shape, colour and texture are elements artists use to create pictures and designs.", "Which is an element of art?", ["Colour", "Temperature", "Weight"], 0],
+  ["Music and rhythm", "Music can use voice and instruments. Rhythm is the pattern of sounds and beats.", "What is rhythm related to?", ["Patterns of beats", "The taste of food", "The size of a classroom"], 0],
+  ["Drama and movement", "Drama uses acting, speech and movement to present stories or ideas.", "What do actors do in a drama?", ["Perform roles", "Repair roads", "Measure rainfall"], 0]
+];
+data.p13["Cultural and Creative Arts (CCA)"] = [
+  ["Drawing simple shapes", "Artists use lines and shapes to make pictures. Circles, squares and triangles are common shapes.", "Which shape has three sides?", ["Triangle", "Circle", "Square"], 0],
+  ["Colours around us", "Colours help make pictures attractive. Red, blue and yellow are often taught as primary colours.", "Which is a primary colour?", ["Blue", "Brown", "Pink"], 0],
+  ["Songs and rhythm", "Songs use words and melody. Clapping to a steady beat helps children learn rhythm.", "What can help you keep a beat?", ["Clapping", "Closing a book", "Drawing a map"], 0]
+];
+data.p46["Business Studies"] = [
+  ["Meaning of business", "A business provides goods or services to meet people's needs and may earn income.", "Which is an example of a business?", ["A shop selling books", "A stone lying on a road", "A tree growing in a forest"], 0],
+  ["Needs and wants", "Needs are things people require, such as food and shelter. Wants are things people would like to have.", "Which is usually a basic need?", ["Food", "A luxury watch", "A video game"], 0],
+  ["Saving money", "Saving means keeping some money for future use instead of spending it all immediately.", "Why do people save money?", ["For future needs", "To lose track of it", "To damage it"], 0]
+];
+data.jss["Physical and Health Education"] = [
+  ["Physical fitness", "Physical fitness includes endurance, strength, flexibility and coordination. Regular exercise supports general wellbeing.", "Which activity can build endurance?", ["Jogging", "Sitting all day", "Avoiding movement"], 0],
+  ["Personal health and hygiene", "Good hygiene includes bathing, handwashing, oral care and wearing clean clothes.", "Which practice helps prevent the spread of germs?", ["Washing hands with soap", "Sharing dirty towels", "Ignoring cleanliness"], 0],
+  ["Safety in sports", "Warm up before strenuous activity, use suitable equipment and follow rules to reduce the risk of injury.", "What should players do before strenuous exercise?", ["Warm up", "Ignore safety rules", "Use damaged equipment"], 0]
+];
+
+
+// V8 Group Update 8: remaining foundational and humanities subjects
+data.p13["Islamic Religious Studies"]=[
+["Respect and good manners","Islam teaches Muslims to show respect, kindness and honesty to others.","Which action shows good manners?",["Helping others","Mocking others","Taking what is not yours"],0],
+["Cleanliness","Cleanliness is important in daily life and worship.","What should we do before prayer?",["Keep ourselves clean","Make a mess","Ignore cleanliness"],0],
+["The Qur'an","The Qur'an is the holy book of Islam.","What is the holy book of Islam?",["The Qur'an","A dictionary","A storybook"],0]];
+data.p13["Christian Religious Studies"]=[
+["Love your neighbour","Christian teaching encourages people to love and care for others.","How can you show love to a neighbour?",["Help them","Insult them","Take their things"],0],
+["Honesty","Honesty means telling the truth and not cheating.","Which action is honest?",["Telling the truth","Lying","Cheating"],0],
+["The Bible","The Bible is the holy book used by Christians.","What is the Christian holy book?",["The Bible","An atlas","A newspaper"],0]];
+data.p13["History"]=[
+["What is history?","History is the study of people and events in the past.","History helps us learn about:",["the past","only tomorrow","imaginary numbers"],0],
+["Family history","Family history includes stories and information about relatives and ancestors.","Who can tell you about your family history?",["older relatives","strangers only","no one"],0],
+["Community leaders","Communities have leaders who help guide people and organise activities.","A community leader helps to:",["serve the community","damage public places","stop all learning"],0]];
+data.p13["Digital Technologies"]=[
+["Digital devices","Digital devices include computers, tablets and smartphones.","Which is a digital device?",["Tablet","Broom","Plate"],0],
+["Using devices safely","Keep devices dry, handle them carefully and ask an adult before opening unknown links.","What should you do with an unknown link?",["Ask a trusted adult","Open it immediately","Share your password"],0],
+["Keyboard basics","A keyboard has keys used to enter letters, numbers and symbols.","Which device is used to type?",["Keyboard","Speaker","Mouse pad"],0]];
+data.p13["Nigerian Languages"]=[
+["Our languages","Nigeria has many languages, including Hausa, Yoruba and Igbo.","Which of these is a Nigerian language?",["Hausa","Latin","Spanish"],0],
+["Greetings","Greetings show respect and help people communicate politely.","What is a good reason to greet people?",["To show respect","To frighten them","To interrupt them"],0],
+["Language and culture","Language helps people share stories, ideas and cultural knowledge.","Language helps us share:",["ideas and stories","only numbers","nothing"],0]];
+data.p13["Pre-vocational Studies"]=[
+["Useful skills","Pre-vocational learning introduces practical skills used at home and in the community.","Which is a useful practical skill?",["Planting seeds","Breaking tools","Wasting materials"],0],
+["Safety at work","Use tools carefully and follow instructions when doing practical activities.","What should you do before using a tool?",["Learn how to use it safely","Play with it","Throw it"],0],
+["Keeping the environment clean","A clean environment helps people live and work comfortably.","Where should rubbish go?",["In a waste bin","On the classroom floor","In a water source"],0]];
+data.p46["Islamic Religious Studies"]=[
+["The five pillars","The five pillars are key acts of worship and practice in Islam.","How many pillars are commonly taught in Islam?",["Three","Five","Seven"],1],
+["Prayer","Salah is the prescribed daily prayer in Islam.","What is Salah?",["Prayer","A market","A sport"],0],
+["Good character","Good character includes truthfulness, patience and kindness.","Which shows good character?",["Keeping a promise","Bullying others","Stealing"],0]];
+data.p46["Christian Religious Studies"]=[
+["The Ten Commandments","The Ten Commandments are teachings in the Bible about living rightly.","Which commandment teaches respect for parents?",["Honour your father and mother","Steal from others","Tell lies"],0],
+["Prayer","Prayer is a way Christians communicate with God.","What is prayer?",["Communication with God","A school subject only","A type of food"],0],
+["Forgiveness","Forgiveness means choosing not to hold on to resentment after a wrong.","Which action shows forgiveness?",["Accepting an apology","Seeking revenge","Spreading rumours"],0]];
+data.p46["History"]=[
+["Sources of history","Sources of history include oral accounts, written records and objects.","Which can be a historical source?",["An old letter","A future prediction","A made-up rumour"],0],
+["Early communities","People in early communities developed ways to farm, trade and organise society.","Which activity supported early communities?",["Farming","Destroying all tools","Avoiding cooperation"],0],
+["Historical change","History helps us understand how communities change over time.","Studying history helps us understand:",["changes over time","only the weather tomorrow","how to stop learning"],0]];
+data.p46["Digital Technologies"]=[
+["Computer hardware","Hardware refers to the physical parts of a computer.","Which is computer hardware?",["Monitor","A thought","A password"],0],
+["Software","Software is a set of programs or instructions used by a computer.","Which is an example of software?",["A word-processing app","A keyboard","A monitor"],0],
+["Cyber safety","Protect personal information and use respectful language online.","Which information should remain private?",["Your password","A public school event","A general weather report"],0]];
+data.p46["Nigerian Languages"]=[
+["Language groups","Nigerian languages belong to different language groups and communities.","Which language is widely spoken in northern Nigeria?",["Hausa","Japanese","Portuguese"],0],
+["Proverbs","Proverbs are short traditional sayings that communicate wisdom.","What do proverbs often communicate?",["Wisdom","Passwords","Mathematical formulas"],0],
+["Respectful communication","Respectful communication includes listening and speaking politely.","What is a respectful way to communicate?",["Listen when others speak","Shout over everyone","Use insults"],0]];
+data.p46["Pre-vocational Studies"]=[
+["Agricultural skills","Agricultural skills include preparing soil, planting and caring for crops.","Which activity is agricultural?",["Planting crops","Repairing a radio only","Writing a poem"],0],
+["Home skills","Home skills help people care for themselves and their surroundings.","Which is a home skill?",["Keeping a room tidy","Wasting water","Leaving food uncovered"],0],
+["Enterprise skills","Enterprise skills include planning, saving and solving problems.","Why is planning useful?",["It helps organise work","It guarantees no effort","It replaces learning"],0]];
+data.jss["Intermediate Science"]=[
+["Scientific investigation","A fair test changes one factor while keeping other relevant conditions the same.","In a fair test, what should be changed?",["One factor at a time","Every factor at once","No observations"],0],
+["Matter","Matter has mass and occupies space. It commonly exists as solid, liquid or gas.","Which state has a fixed shape?",["Solid","Liquid","Gas"],0],
+["Ecosystems","An ecosystem includes living things and their non-living environment.","Which is non-living in an ecosystem?",["Water","Grass","Goat"],0]];
+data.jss["Digital Technologies"]=[
+["Input and output devices","Input devices send data to a computer; output devices present processed information.","Which is an input device?",["Keyboard","Monitor","Printer"],0],
+["File management","Files should be named clearly and stored in suitable folders.","Why use folders?",["To organise files","To delete all work","To share passwords"],0],
+["Online responsibility","Use technology respectfully and protect private information.","Which is responsible online behaviour?",["Respecting others' privacy","Sharing passwords","Posting insults"],0]];
+data.jss["Nigerian Languages"]=[
+["Language and identity","Languages help communities preserve knowledge, identity and culture.","One role of language is to:",["preserve culture","erase all history","replace every subject"],0],
+["Oral literature","Oral literature includes folktales, songs, riddles and proverbs passed through speech.","Which is oral literature?",["A folktale","A calculator","A traffic light"],0],
+["Translation","Translation communicates the meaning of a message in another language.","A good translation should preserve:",["the meaning","only the page colour","the font size"],0]];
+data.jss["History"]=[
+["Historical evidence","Historians compare sources and evidence to understand past events.","What should historians use?",["Evidence","Guesswork only","Unverified gossip"],0],
+["Trade and migration","Trade and migration have helped communities exchange goods, ideas and skills.","Trade can encourage the exchange of:",["goods and ideas","only silence","nothing"],0],
+["Heritage","Cultural heritage includes traditions, places and objects valued by a community.","Which can be cultural heritage?",["A traditional festival","A random password","A broken calculator"],0]];
+data.jss["Islamic Religious Studies"]=[
+["Sources of Islamic teachings","The Qur'an and Sunnah are central sources of Islamic teachings.","Which is a primary source of Islamic guidance?",["The Qur'an","A comic book","A shopping list"],0],
+["Prophetic character","The Prophet Muhammad (peace be upon him) is taught as an example of honesty and mercy.","Which quality is encouraged?",["Honesty","Cruelty","Dishonesty"],0],
+["Zakat and charity","Zakat is an obligatory form of giving for eligible Muslims; charity also supports people in need.","Giving to help people in need shows:",["care and generosity","selfishness","waste"],0]];
+data.jss["Christian Religious Studies"]=[
+["The life of Jesus","The Gospels describe the life and teachings of Jesus.","Where are accounts of Jesus' life found?",["The Gospels","A dictionary","A timetable"],0],
+["The Good Samaritan","The parable teaches compassion and helping people in need.","What lesson does the Good Samaritan teach?",["Help people in need","Ignore injured people","Judge people by wealth"],0],
+["Christian service","Christian service includes caring for others and contributing positively to the community.","Which is an act of service?",["Helping a neighbour","Bullying a classmate","Damaging property"],0]];
+data.ss["Mathematics"]=[
+["Quadratic equations","A quadratic equation has a highest power of two, such as x² − 5x + 6 = 0.","Which is a quadratic equation?",["x² + 3x + 2 = 0","2x + 1 = 0","x + 4 = 7"],0],
+["Trigonometric ratios","In a right triangle, sine is opposite divided by hypotenuse.","Sine of an angle is:",["opposite/hypotenuse","adjacent/hypotenuse","opposite/adjacent"],0],
+["Statistics","The mean is calculated by dividing the sum of values by the number of values.","Find the mean of 2, 4 and 6.",["3","4","6"],1]];
+data.ss["English"]=[
+["Comprehension","Reading comprehension involves identifying main ideas, details and implied meanings.","What is a main idea?",["The central point of a passage","A random word","The page number"],0],
+["Figures of speech","A metaphor describes one thing as another to create meaning.","Which sentence contains a metaphor?",["Time is a thief","The bell rang","She has a red bag"],0],
+["Formal writing","Formal writing uses clear, organised and appropriate language for its audience.","Which is suitable for a formal letter?",["Dear Sir or Madam","Hey bestie","Wetin dey"],0]];
+data.ss["Islamic Religious Studies"]=[
+["The Qur'an and its guidance","Muslims study the Qur'an for guidance on faith, worship and conduct.","The Qur'an is regarded by Muslims as:",["divine revelation","a history textbook only","a novel"],0],
+["Hadith and Sunnah","Hadith reports sayings and actions of the Prophet; Sunnah refers to his example and practice.","Hadith reports are connected to:",["the Prophet's sayings and actions","modern inventions","market prices"],0],
+["Islamic ethics","Islamic ethics encourage justice, honesty, mercy and responsibility.","Which reflects Islamic ethics?",["Acting justly","Cheating others","Breaking trust"],0]];
+data.ss["Christian Religious Studies"]=[
+["Biblical interpretation","Biblical interpretation considers context, language and the purpose of a passage.","Why is context important?",["It helps explain meaning","It changes every word","It removes the need to read"],0],
+["Christian teachings","Christian teachings include love, forgiveness, justice and service.","Which is a Christian teaching?",["Love your neighbour","Take revenge","Deceive others"],0],
+["Faith and society","Religious values can encourage people to contribute positively to society.","Which is positive community action?",["Caring for vulnerable people","Destroying public property","Spreading falsehoods"],0]];
+data.ss["History"]=[
+["Historical sources","Primary sources come from the period being studied; secondary sources interpret or discuss it later.","Which is a primary source?",["A diary written at the time","A recent textbook summary","A modern film review"],0],
+["Historical interpretation","Historians evaluate evidence and consider different perspectives.","Why compare sources?",["To assess reliability and perspective","To avoid evidence","To guarantee every source agrees"],0],
+["Nigeria's historical development","Nigeria's history includes diverse societies, political changes and the development of modern institutions.","Studying national history can help explain:",["how institutions and society changed","only future events","the weather"],0]];
+
+load();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./service-worker.js").catch(err=>console.log("Service worker registration failed",err));}
+</script>
+\n<script>
+(function(){
+  function showStartupError(err){
+    let box=document.getElementById('startupDiagnostic');
+    if(!box){box=document.createElement('div');box.id='startupDiagnostic';box.className='card';box.style.cssText='margin:12px;padding:14px;border:2px solid #b44;background:#fff7f7;color:#512';document.querySelector('main').prepend(box);}
+    box.innerHTML='<h2>App startup notice</h2><p>Some features did not start correctly. Please reload the page. If the problem continues, share this message with support:</p><code style="overflow-wrap:anywhere"></code>';
+    box.querySelector('code').textContent=String(err && (err.stack||err.message) || err);
+  }
+  window.addEventListener('error',function(e){showStartupError(e.error||e.message)});
+  window.addEventListener('unhandledrejection',function(e){showStartupError(e.reason)});
+  function boot(){
+    try{
+      if(typeof data==='undefined') throw new Error('Lesson data did not load.');
+      if(typeof state==='undefined') throw new Error('App state did not load.');
+      const level=document.getElementById('level');
+      if(!level) throw new Error('School-level selector is missing.');
+      if(typeof renderSubjects==='function') renderSubjects();
+      if(typeof updateProgress==='function') updateProgress();
+      const name=document.getElementById('studentName');
+      if(name && typeof state.name==='string') name.value=state.name;
+      const welcome=document.getElementById('welcome');
+      if(welcome) welcome.textContent=state.name?'Welcome, '+state.name+'!':'Welcome!';
+      if(state.name) document.getElementById('profileCard').classList.add('hidden');
+    }catch(err){showStartupError(err)}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+
+</body>
+</html>
